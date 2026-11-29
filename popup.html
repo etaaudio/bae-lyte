@@ -33,10 +33,20 @@
   p { margin:10px 0 0; color:var(--soft); }
   p.bad { color:var(--alarm); }
   p.now { margin:0 0 12px; color:var(--ink); font-weight:600; white-space:pre-line; }
+  .access { margin:0 0 12px; }
+  .access p { margin:0 0 10px; color:var(--ink); }
+  .access button { width:100%; padding:10px; border:0; border-radius:10px; background:var(--live); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .access button:focus-visible { outline:2px solid var(--live); outline-offset:3px; }
+  /* A site the user hasn't turned on yet: only the heading and the Turn on button show. */
+  body.locked > :not(h1):not(#access):not(script) { display:none; }
 </style>
 </head>
 <body>
   <h1>BAE Lyte</h1>
+  <div id="access" class="access" hidden>
+    <p>BAE Lyte isn't on for <b id="host"></b> yet.</p>
+    <button id="allow" type="button">Turn on for this site</button>
+  </div>
   <p id="playing" class="now"></p>
   <button id="purist" class="purist" type="button" role="switch" aria-checked="false">
     <span><b>Purist</b><small>Full digital level, nothing processed</small></span>
