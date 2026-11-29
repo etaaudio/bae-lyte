@@ -15,16 +15,17 @@ pack() { # pack <browser> <jq filter applied to manifest.json>
 pack chrome  'del(.background.scripts, .browser_specific_settings)'
 pack firefox 'del(.background.service_worker, .minimum_chrome_version)'
 
+# ponytail: the Mac app keeps the name BAELyte (it sets the bundle ID); rename it with a new ID at App Store submission
 # ponytail: ad-hoc signed (runs with Safari's Allow Unsigned Extensions); use a real identity once the Apple developer account is ready
 if xcrun --find safari-web-extension-converter >/dev/null 2>&1; then
   pack safari '.'
   xcrun safari-web-extension-converter dist/safari --project-location dist/xcode \
-    --app-name Lyte --bundle-identifier com.etaaudio.BAELyte --macos-only --no-open --no-prompt --force
-  xcodebuild -quiet -project dist/xcode/Lyte/Lyte.xcodeproj -scheme Lyte -configuration Release \
+    --app-name BAELyte --bundle-identifier com.etaaudio.BAELyte --macos-only --no-open --no-prompt --force
+  xcodebuild -quiet -project dist/xcode/BAELyte/BAELyte.xcodeproj -scheme BAELyte -configuration Release \
     -derivedDataPath dist/derived CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
-  app=dist/derived/Build/Products/Release/Lyte.app
+  app=dist/derived/Build/Products/Release/BAELyte.app
   codesign --verify --deep --strict "$app"
-  codesign -d --entitlements - "$app/Contents/PlugIns/Lyte Extension.appex" | grep -q app-sandbox
+  codesign -d --entitlements - "$app/Contents/PlugIns/BAELyte Extension.appex" | grep -q app-sandbox
   rm dist/lyte-safari.zip
   ditto -c -k --keepParent "$app" dist/lyte-safari.zip
 fi
