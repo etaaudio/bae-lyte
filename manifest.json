@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "BAE Lyte",
+  "name": "Lyte",
   "version": "1.5",
-  "description": "B-audio Enhancer, lite: Purist mode and codec choice for web media players.",
+  "description": "Purist playback and a live codec readout for web audio and video. From the makers of BAE.",
   "permissions": [
     "storage",
     "scripting",
@@ -14,7 +14,7 @@
     "https://open.spotify.com/*"
   ],
   "action": {
-    "default_title": "BAE Lyte",
+    "default_title": "Lyte",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

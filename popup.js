@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
-// BAE Lyte. Copyright (C) 2026 ETA Audio LLC.
+// Lyte. Copyright (C) 2026 ETA Audio LLC.
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// BAE Lyte's popup: the Purist switch, plus the codec pickers. Nothing else.
+// Lyte's popup: the Purist switch, plus the codec pickers. Nothing else.
 const api = globalThis.browser || globalThis.chrome;
 const DEFAULTS = { unity: false, audioCodec: 'auto', videoCodec: 'auto' };
 const settings = { ...DEFAULTS };
@@ -135,7 +135,7 @@ function render(reply) {
 
 // Sites beyond YouTube and Spotify need the user's OK. On a site that isn't
 // on yet, the popup shows only a button that asks the browser for it; the
-// background script then loads BAE Lyte there and reloads the tab.
+// background script then loads Lyte there and reloads the tab.
 async function siteAllowed(tab) {
   if (!tab || !/^https?:/.test(tab.url || '')) return true; // nothing to ask for here
   const url = new URL(tab.url);
