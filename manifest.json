@@ -1,17 +1,20 @@
 {
   "manifest_version": 3,
-  "name": "BAE Lyte",
-  "version": "1.4",
-  "description": "B-audio Enhancer, lite: Purist mode and codec choice for web media players.",
+  "name": "Lyte",
+  "version": "1.5",
+  "description": "Purist playback and a live codec readout for web audio and video. From the makers of BAE.",
   "permissions": [
-    "storage"
+    "storage",
+    "scripting",
+    "activeTab"
   ],
   "host_permissions": [
-    "http://*/*",
-    "https://*/*"
+    "https://*.youtube.com/*",
+    "https://*.youtube-nocookie.com/*",
+    "https://open.spotify.com/*"
   ],
   "action": {
-    "default_title": "BAE Lyte",
+    "default_title": "Lyte",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
@@ -28,8 +31,9 @@
   "content_scripts": [
     {
       "matches": [
-        "http://*/*",
-        "https://*/*"
+        "https://*.youtube.com/*",
+        "https://*.youtube-nocookie.com/*",
+        "https://open.spotify.com/*"
       ],
       "js": [
         "page.js"
@@ -40,8 +44,9 @@
     },
     {
       "matches": [
-        "http://*/*",
-        "https://*/*"
+        "https://*.youtube.com/*",
+        "https://*.youtube-nocookie.com/*",
+        "https://open.spotify.com/*"
       ],
       "js": [
         "bridge.js"
@@ -70,5 +75,9 @@
         ]
       }
     }
-  }
+  },
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
 }

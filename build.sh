@@ -15,6 +15,7 @@ pack() { # pack <browser> <jq filter applied to manifest.json>
 pack chrome  'del(.background.scripts, .browser_specific_settings)'
 pack firefox 'del(.background.service_worker, .minimum_chrome_version)'
 
+# ponytail: the Mac app keeps the name BAELyte (it sets the bundle ID); rename it with a new ID at App Store submission
 # ponytail: ad-hoc signed (runs with Safari's Allow Unsigned Extensions); use a real identity once the Apple developer account is ready
 if xcrun --find safari-web-extension-converter >/dev/null 2>&1; then
   pack safari '.'

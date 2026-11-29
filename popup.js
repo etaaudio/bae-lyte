@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MPL-2.0
-// BAE Lyte. Copyright (C) 2026 ETA Audio LLC.
+// Lyte. Copyright (C) 2026 ETA Audio LLC.
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// BAE Lyte's popup: the Purist switch, plus the codec pickers. Nothing else.
+// Lyte's popup: the Purist switch, plus the codec pickers. Nothing else.
 const api = globalThis.browser || globalThis.chrome;
 const DEFAULTS = { unity: false, audioCodec: 'auto', videoCodec: 'auto' };
 const settings = { ...DEFAULTS };
@@ -133,11 +133,30 @@ function render(reply) {
   el('source').textContent = SOURCE[status.how] || '';
 }
 
+// Sites beyond YouTube and Spotify need the user's OK. On a site that isn't
+// on yet, the popup shows only a button that asks the browser for it; the
+// background script then loads Lyte there and reloads the tab.
+async function siteAllowed(tab) {
+  if (!tab || !/^https?:/.test(tab.url || '')) return true; // nothing to ask for here
+  const url = new URL(tab.url);
+  const origins = [url.origin + '/*'];
+  try { if (await api.permissions.contains({ origins })) return true; } catch (_) { return true; }
+  el('host').textContent = url.hostname;
+  el('access').hidden = false;
+  document.body.classList.add('locked');
+  el('allow').addEventListener('click', async () => {
+    try { if (await api.permissions.request({ origins })) window.close(); } catch (_) { /* declined */ }
+  });
+  return false;
+}
+
 (async () => {
+  let tab = null;
   try {
-    const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+    [tab] = await api.tabs.query({ active: true, currentWindow: true });
     if (tab && typeof tab.id === 'number') tabId = tab.id;
   } catch (_) { /* no tab */ }
+  if (!(await siteAllowed(tab))) return;
   try { Object.assign(settings, await api.storage.local.get(DEFAULTS)); } catch (_) { /* defaults */ }
   show();
   const check = async () => render(await ask({ type: 'yta-status' }));

@@ -1,6 +1,6 @@
-# BAE Lyte
+# Lyte
 
-The lite edition of [BAE](https://github.com/etaaudio/bae) (B-audio Enhancer). Two things, nothing else:
+Purist playback and a live codec readout, from the makers of [BAE](https://github.com/etaaudio/bae). Two things, nothing else:
 
 - **Purist switch.** Purist plays every video and track at full digital level, so the site's
   loudness normalization can't turn it down. Set your listening level on your amp or DAC.
@@ -8,8 +8,9 @@ The lite edition of [BAE](https://github.com/etaaudio/bae) (B-audio Enhancer). T
 - **Codec choice.** Pick the audio codec (AAC or Opus) and video codec (H.264, VP9 or AV1)
   where the player offers them. The popup shows what is actually playing.
 
-About 400 lines of plain JavaScript, no dependencies, no build step, no network requests,
-and only the `storage` permission.
+About 400 lines of plain JavaScript, no dependencies, no build step, no network requests.
+It works on YouTube and Spotify from install; on any other site, press "Turn on for this site"
+in the popup and approve it in the browser's prompt. Nothing runs on a site you haven't turned on.
 
 ## Install
 
