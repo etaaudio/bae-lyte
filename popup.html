@@ -29,11 +29,10 @@
   .purist[aria-checked="true"] .track::after { transform:translateX(18px); }
   @media (prefers-reduced-motion: reduce) { .purist, .purist *, .track, .track::after { transition:none; } }
   label { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
-  select { font:inherit; }
+  select { font:inherit; width:150px; padding:4px 8px; border:1px solid var(--groove); border-radius:8px; background-color:var(--paper); color:var(--ink); }
   p { margin:10px 0 0; color:var(--soft); }
   p.bad { color:var(--alarm); }
   p.now { margin:0 0 12px; color:var(--ink); font-weight:600; white-space:pre-line; }
-  select { max-width:150px; }
 </style>
 </head>
 <body>
