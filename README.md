@@ -1,6 +1,14 @@
 # Lyte
 
-Purist playback and a live codec readout, from the makers of [BAE](https://github.com/etaaudio/bae). Two things, nothing else:
+Purist playback and a live codec readout, from the makers of [BAE](https://github.com/etaaudio/bae).
+
+<p>
+  <img src="screenshots/hear.png" width="32%" alt="The live readout with Purist off">
+  <img src="screenshots/purist.png" width="32%" alt="Purist on: the whole card turns green">
+  <img src="screenshots/sites.png" width="32%" alt="Turn on for this site, on a site that isn't on yet">
+</p>
+
+Two things, nothing else:
 
 - **Purist switch.** Purist plays every video and track at full digital level, so the site's
   loudness normalization can't turn it down. Set your listening level on your amp or DAC.
