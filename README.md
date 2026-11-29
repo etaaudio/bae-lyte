@@ -2,9 +2,9 @@
 
 The lite edition of [BAE](https://github.com/etaaudio/bae) (B-audio Enhancer). Two things, nothing else:
 
-- **Off / Purist.** Purist plays every video and track at full digital level, so the site's
+- **Purist switch.** Purist plays every video and track at full digital level, so the site's
   loudness normalization can't turn it down. Set your listening level on your amp or DAC.
-  Off leaves the page exactly as the site delivers it.
+  Switched off, it leaves the page exactly as the site delivers it.
 - **Codec choice.** Pick the audio codec (AAC or Opus) and video codec (H.264, VP9 or AV1)
   where the player offers them. The popup shows what is actually playing.
 

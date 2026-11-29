@@ -4,7 +4,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// BAE Lyte's popup: Off or Purist, plus the codec pickers. Nothing else.
+// BAE Lyte's popup: the Purist switch, plus the codec pickers. Nothing else.
 const api = globalThis.browser || globalThis.chrome;
 const DEFAULTS = { unity: false, audioCodec: 'auto', videoCodec: 'auto' };
 const settings = { ...DEFAULTS };
@@ -85,10 +85,9 @@ async function ask(message) {
 }
 
 function show() {
-  el('off').setAttribute('aria-pressed', String(!settings.unity));
-  el('purist').setAttribute('aria-pressed', String(!!settings.unity));
+  el('purist').setAttribute('aria-checked', String(!!settings.unity));
   el('modeNote').textContent = settings.unity
-    ? 'Full digital level, normalization bypassed, speed 1x. Set your level on your amp or DAC.'
+    ? 'Normalization bypassed, speed 1x. Set your level on your amp or DAC.'
     : 'Playing as the site delivers it.';
   fillPicker(el('audioCodec'), 'audio', lastChoices.audio, settings.audioCodec);
   fillPicker(el('videoCodec'), 'video', lastChoices.video, settings.videoCodec);
@@ -106,8 +105,7 @@ async function save(reload) {
   render(reply);
 }
 
-el('off').addEventListener('click', () => { settings.unity = false; save(false); });
-el('purist').addEventListener('click', () => { settings.unity = true; save(false); });
+el('purist').addEventListener('click', () => { settings.unity = !settings.unity; save(false); });
 for (const key of ['audioCodec', 'videoCodec']) {
   el(key).addEventListener('change', () => { settings[key] = el(key).value; save(true); });
 }
