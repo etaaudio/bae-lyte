@@ -1,0 +1,118 @@
+# Changelog
+
+Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
+Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
+
+## 1.6 (2026-11-29)
+
+### Added
+- **Safari support.** Lyte now works in Safari. Safari skips the setting that runs
+  Lyte's page script inside the page, so in Safari `bridge.js` loads `page.js` into the
+  page itself. Only the Safari package makes `page.js` web-accessible.
+- **Click to switch (Chrome, Firefox).** Clicking the toolbar icon switches Purist on
+  or off, and the icon turns green while it's on. Right-click the icon and choose
+  **Codecs and readout** to open the panel. On a site Lyte isn't on for yet, the first
+  click asks to turn it on there instead.
+
+### Changed
+- **Safari keeps the panel on click.** Safari can't open a panel from a right-click
+  menu, so in Safari a click opens the panel, with the Purist switch at the top.
+- **Toolbar icon.** A bare switch with the knob cut out: larger, with no white tile.
+  The store icon (128 px and up) keeps its tile.
+- **Panel follows the icon.** The Purist card is blue when off and green when on. The
+  switch is drawn like the icon, a solid pill with a cut-out knob.
+- **Panel layout.** The Lyte name and icon are gone from the top. The note under the
+  switch always takes two lines, so the codec menus no longer move.
+
+### Removed
+- "speed 1x" from the Purist note. Lyte never changes playback speed.
+
+### Permissions
+- Adds `contextMenus` in Chrome and Firefox, for the right-click item. It shows no
+  install warning. The Safari package doesn't request it.
+
+## 1.5 (2026-11-29)
+
+### Changed
+- **Renamed to Lyte**, dropping the "BAE" prefix, so it's easy to tell from BAE. New
+  blue icon: a white switch on blue, knob left. The toolbar icon turns green, knob
+  right, while Purist is on. Purist stays green.
+- **Asks only for YouTube and Spotify at install.** On any other site the panel shows
+  **Turn on for this site**, which asks the browser for that one site, then reloads
+  the tab with Lyte running.
+
+### Upgrading
+- If you updated from an earlier version that ran on every site, you keep every site.
+- The Firefox add-on ID and Safari bundle ID are unchanged, so existing installs keep
+  updating.
+
+### Permissions
+- Adds `scripting`, to run Lyte on the sites you turn on, and `activeTab`, so the
+  panel can see which site the current tab is on. Sites other than YouTube and Spotify
+  are now optional, and granted one at a time.
+
+## 1.4 (2026-11-28)
+
+### Changed
+- **One Purist switch.** A single toggle replaces the Off and Purist buttons. When
+  Purist is on, the whole card turns green.
+- The codec menus have rounded corners to match the Purist card.
+
+## 1.3 (2026-11-27)
+
+### Added
+- The readout reads MP3 files (skipping the ID3 tag).
+- When a player streams where the page can't see (a worker or another frame), the
+  readout names the codec if only one is possible, marks it as likely, and measures
+  the bit rate.
+- The readout says where its figures came from: the stream, an HLS playlist, a file,
+  or a best guess.
+
+## 1.2.2 (2026-11-27)
+
+### Changed
+- BAE and Lyte share one privacy policy, the same text as
+  [bestaudioenhancer.com/privacy](https://bestaudioenhancer.com/privacy).
+
+## 1.2.1 (2026-11-27)
+
+### Fixed
+- The package now ships the updated privacy policy, which describes the one request
+  Lyte makes: fetching the start of the file or playlist the page is already playing,
+  to read its format.
+
+## 1.2 (2026-11-27)
+
+### Added
+- **Live readout.** The panel opens with the codec, bit rate, sample rate and bit
+  depth of the stream playing now. It reads them from the MP4 or WebM header segments,
+  or from the first 64 KB of a plain file. Bit depth is shown for lossless codecs
+  (FLAC, ALAC) only.
+- **HLS streams.** In Safari, which plays `.m3u8` playlists itself, Lyte reads the
+  playlist and picks the version nearest the measured bit rate.
+- **Codec choice on every site.** The menus list every codec the site offers and the
+  browser plays, found by watching the player and asking the browser directly, not
+  from a fixed list. Codecs the site didn't offer are marked (Force).
+
+### Changed
+- Lyte runs on every site, so its settings apply in every tab. (1.5 narrowed this to
+  YouTube and Spotify plus sites you turn on.)
+
+## 1.1 (2026-11-27)
+
+### Removed
+- Code Lyte never used, carried over from BAE: the audio engine, speed control,
+  output device picker, attenuation bypass and the unused blue toolbar icons.
+  `page.js` went from about 2,000 lines to about 190.
+
+## 1.0 (2026-11-27)
+
+First release, as BAE Lyte: the essentials of
+[BAE](https://github.com/etaaudio/bae) and nothing more.
+
+### Added
+- **Off and Purist modes.** Purist plays at full digital level, so a site's loudness
+  normalization can't turn it down.
+- **Codec choice** for audio and video, where the player offers a choice.
+- Packages for Chrome, Firefox and Safari, built and attached to a release on every
+  version tag.
