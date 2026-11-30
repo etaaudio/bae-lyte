@@ -3,7 +3,7 @@
 Purist playback and a live codec readout, from the makers of [BAE](https://github.com/etaaudio/bae).
 
 <p>
-  <img src="screenshots/hear.png" width="32%" alt="The live readout with Purist off">
+  <img src="screenshots/hear.png" width="32%" alt="The live readout, with the Purist card blue while off">
   <img src="screenshots/purist.png" width="32%" alt="Purist on: the whole card turns green">
   <img src="screenshots/sites.png" width="32%" alt="Turn on for this site, on a site that isn't on yet">
 </p>
@@ -20,7 +20,8 @@ In Chrome and Firefox, click the Lyte icon to switch Purist (it turns green whil
 right-click it > Codecs and readout for the rest. Safari can't open a panel from a menu, so
 there a click opens the panel, with the Purist switch at the top.
 
-About 400 lines of plain JavaScript, no dependencies, no build step, no network requests.
+Under 900 lines of plain JavaScript, no dependencies, no build step. Its only request is for the
+start of the file or playlist the page is already playing, to read its format.
 It works on YouTube and Spotify from install; on any other site, press "Turn on for this site"
 in the popup and approve it in the browser's prompt. Nothing runs on a site you haven't turned on.
 
