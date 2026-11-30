@@ -3,7 +3,7 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
-## Unreleased
+## 1.7 (2026-11-30)
 
 ### Changed
 - **Codec choice is per site.** The codec menus now set the codec for the site you are on
