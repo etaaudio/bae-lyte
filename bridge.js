@@ -12,6 +12,16 @@
   const DEFAULTS = { unity: false, audioCodec: 'auto', videoCodec: 'auto' };
   const isTop = window === window.top;
 
+  // Safari ignores "world": "MAIN", so page.js stopped in this world without
+  // marking the page. Load it into the page's world with a script tag instead.
+  // ponytail: the tag loads async, a moment after document_start; fine for players that check codecs later
+  if (document.documentElement && !document.documentElement.hasAttribute('data-yta-page')) {
+    const s = document.createElement('script');
+    s.src = api.runtime.getURL('page.js');
+    s.onload = () => s.remove();
+    document.documentElement.append(s);
+  }
+
   // Publish a setting for page.js on <html>, and in localStorage so the next
   // page load has it before this script runs.
   const publish = (name, value) => {

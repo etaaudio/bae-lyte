@@ -16,6 +16,10 @@ Two things, nothing else:
 - **Codec choice.** Pick the audio codec (AAC or Opus) and video codec (H.264, VP9 or AV1)
   where the player offers them. The popup shows what is actually playing.
 
+In Chrome and Firefox, click the Lyte icon to switch Purist (it turns green while on) and
+right-click it > Codecs and readout for the rest. Safari can't open a panel from a menu, so
+there a click opens the panel, with the Purist switch at the top.
+
 About 400 lines of plain JavaScript, no dependencies, no build step, no network requests.
 It works on YouTube and Spotify from install; on any other site, press "Turn on for this site"
 in the popup and approve it in the browser's prompt. Nothing runs on a site you haven't turned on.

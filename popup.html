@@ -9,42 +9,41 @@
 <meta charset="utf-8">
 <title>Lyte</title>
 <style>
-  :root { color-scheme: light dark; --paper:#f4f5f7; --ink:#16181d; --soft:#596070; --groove:#d7dbe2; --live:#087a5a; --brand:#2a6ae8; --alarm:#c2372d; }
+  :root { color-scheme: light dark; --paper:#f4f5f7; --ink:#16181d; --soft:#596070; --groove:#d7dbe2; --live:#087a5a; --brand:#2a6ae8; --alarm:#c2372d; --icon-blue:#3478f6; --icon-green:#1fae7a; }
   @media (prefers-color-scheme: dark) { :root { --paper:#1b1d22; --ink:#eef0f4; --soft:#a0a7b4; --groove:#3a3f49; --live:#46cfa0; --brand:#6a9dff; --alarm:#ff766a; } }
   body { margin:0; width:280px; padding:16px; background:var(--paper); color:var(--ink); font:13px/1.45 system-ui, -apple-system, sans-serif; }
-  h1 { display:flex; align-items:center; gap:8px; font-size:15px; margin:0 0 12px; }
-  h1 img { width:20px; height:20px; }
   select:focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
-  /* ponytail: one switch; green Purist is the emphasis, so the whole card lights up when it's on */
+  /* one switch: the card is Lyte blue when off and lights up green when Purist is on */
   .purist { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:12px 14px; box-sizing:border-box;
-    border:1px solid var(--groove); border-radius:12px; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer;
+    border:1px solid var(--icon-blue); border-radius:12px; background:color-mix(in srgb, var(--icon-blue) 12%, var(--paper)); color:inherit; font:inherit; text-align:left; cursor:pointer;
     transition:background-color .25s ease, border-color .25s ease; }
-  .purist b { display:block; font-size:15px; transition:color .25s ease; }
+  .purist b { display:block; font-size:15px; color:var(--brand); transition:color .25s ease; }
   .purist small { display:block; color:var(--soft); font-size:11.5px; }
-  .purist[aria-checked="true"] { border-color:var(--live); background:color-mix(in srgb, var(--live) 12%, transparent); }
+  .purist[aria-checked="true"] { border-color:var(--icon-green); background:color-mix(in srgb, var(--icon-green) 12%, var(--paper)); }
   .purist[aria-checked="true"] b { color:var(--live); }
   .purist:focus-visible { outline:2px solid var(--live); outline-offset:3px; }
-  .track { flex:none; position:relative; width:44px; height:26px; border-radius:13px; background:var(--groove); transition:background-color .25s ease; }
-  .track::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff;
-    box-shadow:0 1px 3px rgba(0,0,0,.35); transition:transform .25s cubic-bezier(.3,1.4,.6,1); }
-  .purist[aria-checked="true"] .track { background:var(--live); }
-  .purist[aria-checked="true"] .track::after { transform:translateX(18px); }
+  .track { flex:none; position:relative; width:44px; height:26px; border-radius:13px; background:var(--icon-blue); transition:background-color .25s ease; }
+  /* like the toolbar icon: a solid switch with the knob cut out in the card's colour */
+  .track::after { content:""; position:absolute; top:4px; left:4px; width:18px; height:18px; border-radius:50%;
+    background:color-mix(in srgb, var(--icon-blue) 12%, var(--paper)); transition:transform .25s cubic-bezier(.3,1.4,.6,1), background-color .25s ease; }
+  .purist[aria-checked="true"] .track { background:var(--icon-green); }
+  .purist[aria-checked="true"] .track::after { transform:translateX(18px); background:color-mix(in srgb, var(--icon-green) 12%, var(--paper)); }
   @media (prefers-reduced-motion: reduce) { .purist, .purist *, .track, .track::after { transition:none; } }
   label { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
   select { font:inherit; width:150px; padding:4px 8px; border:1px solid var(--groove); border-radius:8px; background-color:var(--paper); color:var(--ink); }
   p { margin:10px 0 0; color:var(--soft); }
   p.bad { color:var(--alarm); }
+  #modeNote { min-height:2lh; } /* room for the longer note, so the menus below never move */
   p.now { margin:0 0 12px; color:var(--ink); font-weight:600; white-space:pre-line; }
   .access { margin:0 0 12px; }
   .access p { margin:0 0 10px; color:var(--ink); }
   .access button { width:100%; padding:10px; border:0; border-radius:10px; background:#2a6ae8; color:#fff; font:inherit; font-weight:600; cursor:pointer; }
   .access button:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
   /* A site the user hasn't turned on yet: only the heading and the Turn on button show. */
-  body.locked > :not(h1):not(#access):not(script) { display:none; }
+  body.locked > :not(#access):not(script) { display:none; }
 </style>
 </head>
 <body>
-  <h1><img src="icons/icon-32.png" alt="">Lyte</h1>
   <div id="access" class="access" hidden>
     <p>Lyte isn't on for <b id="host"></b> yet.</p>
     <button id="allow" type="button">Turn on for this site</button>

@@ -87,7 +87,7 @@ async function ask(message) {
 function show() {
   el('purist').setAttribute('aria-checked', String(!!settings.unity));
   el('modeNote').textContent = settings.unity
-    ? 'Normalization bypassed, speed 1x. Set your level on your amp or DAC.'
+    ? 'Normalization bypassed. Set your level on your amp or DAC.'
     : 'Playing as the site delivers it.';
   fillPicker(el('audioCodec'), 'audio', lastChoices.audio, settings.audioCodec);
   fillPicker(el('videoCodec'), 'video', lastChoices.video, settings.videoCodec);
@@ -153,7 +153,13 @@ async function siteAllowed(tab) {
 (async () => {
   let tab = null;
   try {
-    [tab] = await api.tabs.query({ active: true, currentWindow: true });
+    // Opened as a window from the right-click menu: the page's tab comes in the address.
+    const fromMenu = Number(new URLSearchParams(location.search).get('tab'));
+    if (fromMenu) tab = await api.tabs.get(fromMenu);
+    else {
+      [tab] = await api.tabs.query({ active: true, currentWindow: true });
+      api.runtime.sendMessage({ type: 'lyte-opened' }).catch(() => {});
+    }
     if (tab && typeof tab.id === 'number') tabId = tab.id;
   } catch (_) { /* no tab */ }
   if (!(await siteAllowed(tab))) return;
