@@ -74,23 +74,52 @@
 // The toolbar icon is the Purist switch. Click: Purist on or off (the icon turns
 // green). On a site Lyte isn't on for yet, the click asks to turn it on instead.
 // Right-click > "Codecs and readout" opens the popup with everything else.
+// A double-click opens it too, which is the only way in Safari: it has no right-click menu on toolbar icons.
 (() => {
   'use strict';
   const api = globalThis.browser || globalThis.chrome;
   const action = api && (api.action || api.browserAction);
-  if (!action || !action.onClicked || !api.contextMenus) return;
-  // Safari can't open the popup from a menu, so its build keeps the popup on click.
-  if (api.runtime.getManifest().action.default_popup) return;
+  if (!action || !action.onClicked) return;
+  if (api.runtime.getManifest().action.default_popup) return; // a build that opens the popup on click
+  const menus = !!api.contextMenus; // Safari's build has none
   const BUILT_IN = api.runtime.getManifest().host_permissions;
   const log = error => console.error('Lyte:', error);
   const toggle = () => api.storage.local.get({ unity: false })
     .then(({ unity }) => api.storage.local.set({ unity: !unity }));
 
+  // The popup, opened from a click or the menu. Where the browser won't open it
+  // (and may not say so), the same panel opens in a small window instead.
+  // ponytail: 600 ms guess for the popup to load; raise it if a slow machine gets a window too
+  function openPanel(tab) {
+    const opened = new Promise(resolve => {
+      const hear = message => { if (message && message.type === 'lyte-opened') resolve(true); };
+      api.runtime.onMessage.addListener(hear);
+      setTimeout(() => { api.runtime.onMessage.removeListener(hear); resolve(false); }, 600);
+    });
+    // No await before openPopup: Safari only opens it while the click still counts.
+    const set = action.setPopup({ popup: 'popup.html' });
+    Promise.all([set, action.openPopup()]).catch(() => { /* not supported here */ })
+      .then(() => action.setPopup({ popup: '' })).catch(log)
+      .then(() => opened).then(was => {
+        if (!was && tab) return api.windows.create({ url: api.runtime.getURL('popup.html?tab=' + tab.id), type: 'popup', width: 340, height: 470 });
+      }).catch(log);
+  }
+
+  // A click waits a moment in case a second one makes it a double-click.
+  // ponytail: 300 ms double-click window, the usual system default
+  let pending = null;
+  // Sites already turned on, known without waiting, so a click on them counts as a switch at once.
+  const allowed = new Set();
+  const learn = () => api.permissions.getAll().then(p => { allowed.clear(); (p.origins || []).forEach(o => allowed.add(o.replace(/\/\*$/, ''))); }).catch(log);
+  learn(); api.permissions.onAdded.addListener(learn); api.permissions.onRemoved.addListener(learn);
   action.onClicked.addListener(tab => {
     let origin;
-    try { origin = new URL(tab.url).origin; } catch (_) { return toggle().catch(log); }
-    if (!/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url))) {
-      return toggle().catch(log);
+    try { origin = new URL(tab.url).origin; } catch (_) { origin = ''; }
+    const builtIn = !/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url));
+    if (builtIn || allowed.has(origin)) {
+      if (pending) { clearTimeout(pending); pending = null; return openPanel(tab); }
+      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 300);
+      return;
     }
     // request() has to start inside the click, so ask first and compare after:
     // a site that was already on just switches; a new one only gets turned on.
@@ -101,24 +130,9 @@
       .catch(log);
   });
 
+  if (!menus) return;
   api.runtime.onInstalled.addListener(() => {
     api.contextMenus.create({ id: 'panel', title: 'Codecs and readout', contexts: ['action'] }, () => void api.runtime.lastError);
   });
-  // Safari shows the menu item but won't open the popup (and may not say so):
-  // if the popup doesn't report in, open the same panel in a small window.
-  // ponytail: 600 ms guess for the popup to load; raise it if a slow machine gets a window too
-  api.contextMenus.onClicked.addListener(async (info, tab) => {
-    if (info.menuItemId !== 'panel') return;
-    const opened = new Promise(resolve => {
-      const hear = message => { if (message && message.type === 'lyte-opened') resolve(true); };
-      api.runtime.onMessage.addListener(hear);
-      setTimeout(() => { api.runtime.onMessage.removeListener(hear); resolve(false); }, 600);
-    });
-    // No await before openPopup: Safari only opens it while the click still counts.
-    const set = action.setPopup({ popup: 'popup.html' });
-    try { await Promise.all([set, action.openPopup()]); } catch (error) { /* not supported here */ }
-    action.setPopup({ popup: '' }).catch(log);
-    if (await opened || !tab) return;
-    api.windows.create({ url: api.runtime.getURL('popup.html?tab=' + tab.id), type: 'popup', width: 340, height: 470 }).catch(log);
-  });
+  api.contextMenus.onClicked.addListener((info, tab) => { if (info.menuItemId === 'panel') openPanel(tab); });
 })();

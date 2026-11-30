@@ -22,9 +22,8 @@ Two things, nothing else:
 Have [BAE](https://github.com/etaaudio/bae) installed too? Lyte stands by wherever BAE runs, and its
 popup says so, so the two never fight over the sound.
 
-In Chrome and Firefox, click the Lyte icon to switch Purist (it turns green while on) and
-right-click it > Codecs and readout for the rest. Safari can't open a panel from a menu, so
-there a click opens the panel, with the Purist switch at the top.
+Click the Lyte icon to switch Purist (it turns green while on). Double-click it for the
+codecs and readout; in Chrome and Firefox, right-click it > Codecs and readout works too.
 
 Under 900 lines of plain JavaScript, no dependencies, no build step. Its only request is for the
 start of the file or playlist the page is already playing, to read its format.
