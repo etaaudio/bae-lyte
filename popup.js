@@ -6,8 +6,10 @@
 
 // Lyte's popup: the Purist switch, plus the codec pickers. Nothing else.
 const api = globalThis.browser || globalThis.chrome;
-const DEFAULTS = { unity: false, audioCodec: 'auto', videoCodec: 'auto' };
+const DEFAULTS = { unity: false, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
 const settings = { ...DEFAULTS };
+let host = ''; // the site the codec menus are for, as the page names it
+const chosen = key => (settings.codecs[host] || {})[key] || 'auto'; // a site never set plays on Auto
 const el = id => document.getElementById(id);
 let tabId = null;
 let reloadingUntil = 0;
@@ -87,14 +89,15 @@ async function ask(message) {
 let baeHere = false; // BAE's page script is on this tab, so Lyte stands by
 function show() {
   el('purist').setAttribute('aria-checked', String(!!settings.unity));
+  el('siteNote').textContent = host ? 'For ' + host + '. Other sites stay on Auto.' : '';
   el('modeNote').textContent = baeHere
     ? 'BAE is on this page too and handles its sound, so Lyte is standing by. Use BAE\'s popup.'
     : settings.unity
       ? 'Normalization bypassed. Set your level on your amp or DAC.'
       : 'Playing as the site delivers it.';
   for (const id of ['purist', 'audioCodec', 'videoCodec']) el(id).disabled = baeHere;
-  fillPicker(el('audioCodec'), 'audio', lastChoices.audio, settings.audioCodec);
-  fillPicker(el('videoCodec'), 'video', lastChoices.video, settings.videoCodec);
+  fillPicker(el('audioCodec'), 'audio', lastChoices.audio, chosen('audioCodec'));
+  fillPicker(el('videoCodec'), 'video', lastChoices.video, chosen('videoCodec'));
 }
 
 async function save(reload) {
@@ -111,7 +114,11 @@ async function save(reload) {
 
 el('purist').addEventListener('click', () => { settings.unity = !settings.unity; save(false); });
 for (const key of ['audioCodec', 'videoCodec']) {
-  el(key).addEventListener('change', () => { settings[key] = el(key).value; save(true); });
+  el(key).addEventListener('change', () => {
+    settings.codecs = { ...settings.codecs, [host]: { ...settings.codecs[host], [key]: el(key).value } };
+    if (chosen('audioCodec') === 'auto' && chosen('videoCodec') === 'auto') delete settings.codecs[host];
+    save(true);
+  });
 }
 
 function render(reply) {
@@ -125,14 +132,15 @@ function render(reply) {
     return;
   }
   if (status.choices) lastChoices = status.choices;
+  if (reply.host && reply.host !== host) { host = reply.host; show(); }
   if (baeHere !== !!status.bae) { baeHere = !!status.bae; show(); }
-  fillPicker(el('audioCodec'), 'audio', lastChoices.audio, settings.audioCodec);
-  fillPicker(el('videoCodec'), 'video', lastChoices.video, settings.videoCodec);
+  fillPicker(el('audioCodec'), 'audio', lastChoices.audio, chosen('audioCodec'));
+  fillPicker(el('videoCodec'), 'video', lastChoices.video, chosen('videoCodec'));
   const audio = audioLine(status);
   line.textContent = audio || status.videoName
     ? [audio && 'Audio: ' + audio, status.videoName && 'Video: ' + status.videoName].filter(Boolean).join('\n')
     : 'Play something to see its codec.';
-  const note = [forcedNote('audio', settings.audioCodec, status), forcedNote('video', settings.videoCodec, status)].filter(Boolean).join(' ');
+  const note = [forcedNote('audio', chosen('audioCodec'), status), forcedNote('video', chosen('videoCodec'), status)].filter(Boolean).join(' ');
   el('codecNote').textContent = note;
   el('codecNote').hidden = !note;
   el('source').textContent = SOURCE[status.how] || '';
@@ -166,6 +174,7 @@ async function siteAllowed(tab) {
       api.runtime.sendMessage({ type: 'lyte-opened' }).catch(() => {});
     }
     if (tab && typeof tab.id === 'number') tabId = tab.id;
+    host = new URL(tab.url).hostname.replace(/^www\./, ''); // until the page says
   } catch (_) { /* no tab */ }
   if (!(await siteAllowed(tab))) return;
   try { Object.assign(settings, await api.storage.local.get(DEFAULTS)); } catch (_) { /* defaults */ }
