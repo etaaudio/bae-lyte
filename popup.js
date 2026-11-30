@@ -6,7 +6,7 @@
 
 // Lyte's popup: the Purist switch, plus the codec pickers. Nothing else.
 const api = globalThis.browser || globalThis.chrome;
-const DEFAULTS = { unity: false, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
+const DEFAULTS = { unity: false, unityAt: 0, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
 const settings = { ...DEFAULTS };
 let host = ''; // the site the codec menus are for, as the page names it
 const chosen = key => (settings.codecs[host] || {})[key] || 'auto'; // a site never set plays on Auto
@@ -86,16 +86,19 @@ async function ask(message) {
   try { return (await api.tabs.sendMessage(tabId, message)) || null; } catch (_) { return null; }
 }
 
-let baeHere = false; // BAE's page script is on this tab, so Lyte stands by
+// BAE on this tab too: Purist is shared, and where Lyte leaves a codec on
+// Auto, BAE's pick for this site applies.
+let bae = { here: false, audio: 'auto', video: 'auto' };
+const codecLabel = (kind, id) => (MENU[kind].find(m => m[0] === id) || [id, id.toUpperCase()])[1];
 function show() {
   el('purist').setAttribute('aria-checked', String(!!settings.unity));
-  el('siteNote').textContent = host ? 'For ' + host + '. Other sites stay on Auto.' : '';
-  el('modeNote').textContent = baeHere
-    ? 'BAE is on this page too and handles its sound, so Lyte is standing by. Use BAE\'s popup.'
-    : settings.unity
-      ? 'Normalization bypassed. Set your level on your amp or DAC.'
-      : 'Playing as the site delivers it.';
-  for (const id of ['purist', 'audioCodec', 'videoCodec']) el(id).disabled = baeHere;
+  const fromBae = ['audio', 'video'].filter(k => bae[k] !== 'auto' && chosen(k + 'Codec') === 'auto').map(k => codecLabel(k, bae[k]) + ' ' + k);
+  el('siteNote').textContent = (host ? 'For ' + host + '. Other sites stay on Auto.' : '') +
+    (fromBae.length ? ' BAE picked ' + fromBae.join(' and ') + ' here; it applies while Lyte stays on Auto.' : '');
+  el('baeNote').hidden = !bae.here;
+  el('modeNote').textContent = settings.unity
+    ? 'Normalization bypassed. Set your level on your amp or DAC.'
+    : 'Playing as the site delivers it.';
   fillPicker(el('audioCodec'), 'audio', lastChoices.audio, chosen('audioCodec'));
   fillPicker(el('videoCodec'), 'video', lastChoices.video, chosen('videoCodec'));
 }
@@ -112,7 +115,7 @@ async function save(reload) {
   render(reply);
 }
 
-el('purist').addEventListener('click', () => { settings.unity = !settings.unity; save(false); });
+el('purist').addEventListener('click', () => { settings.unity = !settings.unity; settings.unityAt = Date.now(); save(false); }); // shared with BAE: the newest switch wins
 for (const key of ['audioCodec', 'videoCodec']) {
   el(key).addEventListener('change', () => {
     settings.codecs = { ...settings.codecs, [host]: { ...settings.codecs[host], [key]: el(key).value } };
@@ -133,7 +136,8 @@ function render(reply) {
   }
   if (status.choices) lastChoices = status.choices;
   if (reply.host && reply.host !== host) { host = reply.host; show(); }
-  if (baeHere !== !!status.bae) { baeHere = !!status.bae; show(); }
+  const seen = { here: !!status.bae, audio: status.baeAudio || 'auto', video: status.baeVideo || 'auto' };
+  if (JSON.stringify(seen) !== JSON.stringify(bae)) { bae = seen; show(); }
   fillPicker(el('audioCodec'), 'audio', lastChoices.audio, chosen('audioCodec'));
   fillPicker(el('videoCodec'), 'video', lastChoices.video, chosen('videoCodec'));
   const audio = audioLine(status);

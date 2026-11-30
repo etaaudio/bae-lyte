@@ -19,9 +19,9 @@
   if (ext && ext.runtime && ext.runtime.id) return;
   if (window.__lytePage) return;
   window.__lytePage = true;
-  // BAE does everything Lyte does and owns the audio engine. When its page
-  // script is here too (in either load order), Lyte stands by: every patch
-  // below passes straight through, and the popup says so.
+  // BAE on the page too (in either load order): Purist is shared (the two
+  // bridges keep it in step), and per codec, whichever extension picked one
+  // applies, Lyte's if both did. BAE's other features run as usual.
   const bae = () => window.__baePage === true;
 
   /* -------------------------------- settings -------------------------------- */
@@ -35,18 +35,23 @@
     if (value === null) {
       // Lyte 1.6 and older cached these as yta-*: read those until the bridge
       // writes the new names, so the first load after updating keeps the
-      // user's codec and Purist choice. If BAE wrote them, Lyte stands by anyway.
+      // user's codec and Purist choice.
       try { value = localStorage.getItem(name) ?? localStorage.getItem(name.replace(/^lyte-/, 'yta-')); } catch (_) { value = null; }
     }
     return value || '';
   }
   // A codec family id like 'flac' or 'h264'; anything else means Auto.
   const codec = name => (/^[a-z0-9.-]{1,16}$/.test(read(name)) ? read(name) : 'auto');
+  // BAE's codec pick for this site, as its bridge published it on this page.
+  const baePick = name => {
+    const value = bae() && root() ? root().getAttribute('data-' + name) : null;
+    return /^[a-z0-9.-]{1,16}$/.test(value || '') ? value : 'auto';
+  };
   const own = {}; // what Lyte's popup asked for
   const settings = { // what Lyte acts on
-    get unity() { return own.unity && !bae(); },
-    get audio() { return bae() ? 'auto' : own.audio; },
-    get video() { return bae() ? 'auto' : own.video; }
+    get unity() { return own.unity; },
+    get audio() { return own.audio !== 'auto' ? own.audio : baePick('yta-audio'); },
+    get video() { return own.video !== 'auto' ? own.video : baePick('yta-video'); }
   };
   function load() {
     own.unity = read('lyte-unity') === '1';
@@ -518,7 +523,7 @@
     if (!el) return;
     el.setAttribute('data-lyte-page', '1');
     el.setAttribute('data-lyte-status', JSON.stringify({
-      site: SITE, unity: own.unity, bae: bae(), canPatch: patchable,
+      site: SITE, unity: own.unity, bae: bae(), baeAudio: baePick('yta-audio'), baeVideo: baePick('yta-video'), canPatch: patchable,
       ...codecStatus(everyMedia().find(m => !m.paused) || everyMedia()[0])
     }));
   });

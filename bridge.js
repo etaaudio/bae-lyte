@@ -9,7 +9,7 @@
 (() => {
   'use strict';
   const api = globalThis.browser || globalThis.chrome;
-  const DEFAULTS = { unity: false, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
+  const DEFAULTS = { unity: false, unityAt: 0, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
   const isTop = window === window.top;
   // Codec choices are per site: the tab's site, also inside an embedded player
   // (Firefox has no ancestorOrigins, so there an embed goes by its own host).
@@ -39,10 +39,23 @@
     publish('lyte-unity', s.unity ? '1' : '0');
     publish('lyte-audio', pick(site.audioCodec));
     publish('lyte-video', pick(site.videoCodec));
+    publish('lyte-unity-at', String(Number(s.unityAt) || 0));
     document.dispatchEvent(new Event('lyte-settings'));
   };
 
-  const load = () => api.storage.local.get(DEFAULTS).then(push, () => {});
+  let mine = null; // the saved settings, for adopt()
+  const load = () => api.storage.local.get(DEFAULTS).then(s => { mine = s; push(s); adopt(); }, () => {});
+  // Purist is shared with BAE: when its bridge on this page holds a newer
+  // switch than ours, take it on, so both play the same and both icons agree.
+  const adopt = () => {
+    const root = document.documentElement;
+    const at = root ? Number(root.getAttribute('data-yta-unity-at')) || 0 : 0;
+    if (!at || !mine) return;
+    const on = root.getAttribute('data-yta-unity') === '1';
+    if (at > (Number(mine.unityAt) || 0) && on !== !!mine.unity) api.storage.local.set({ unity: on, unityAt: at }).catch(() => {});
+  };
+  document.addEventListener('yta-settings', adopt);
+
   load();
   api.storage.onChanged.addListener((_changes, area) => { if (area === 'local') load(); });
 

@@ -3,6 +3,15 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 4.0.3 (2026-11-30)
+
+### Changed
+- **Lyte and BAE share Purist.** With both installed, switching Purist in either one (or with
+  Lyte's icon) switches it in both, and the most recent switch wins. Lyte no longer stands by
+  where BAE runs: codec picks combine per site, so whichever extension picked a codec applies,
+  and where both did, Lyte's wins. The popup says when a pick of BAE's is the one applying.
+  Needs BAE 4.0.2.
+
 ## 4.0.2 (2026-11-30)
 
 ### Changed
