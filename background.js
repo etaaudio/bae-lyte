@@ -85,7 +85,7 @@
   const BUILT_IN = api.runtime.getManifest().host_permissions;
   const log = error => console.error('Lyte:', error);
   const toggle = () => api.storage.local.get({ unity: false })
-    .then(({ unity }) => api.storage.local.set({ unity: !unity }));
+    .then(({ unity }) => api.storage.local.set({ unity: !unity, unityAt: Date.now() })); // shared with BAE: the newest switch wins
 
   // The popup, opened from a click or the menu. Where the browser won't open it
   // (and may not say so), the same panel opens in a small window instead.
