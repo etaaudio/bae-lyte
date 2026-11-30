@@ -6,6 +6,8 @@ Purist playback and a live codec readout, from the makers of [BAE](https://githu
   <img src="screenshots/hear.png" width="32%" alt="The live readout, with the Purist card blue while off">
   <img src="screenshots/purist.png" width="32%" alt="Purist on: the whole card turns green">
   <img src="screenshots/sites.png" width="32%" alt="Turn on for this site, on a site that isn't on yet">
+  <img src="screenshots/codec-per-site.png" width="32%" alt="Codec choice for youtube.com: Opus and AV1, with other sites left on Auto">
+  <img src="screenshots/with-bae.png" width="32%" alt="With BAE on the page: Lyte stands by, its controls dimmed">
 </p>
 
 Two things, nothing else:
@@ -14,7 +16,11 @@ Two things, nothing else:
   loudness normalization can't turn it down. Set your listening level on your amp or DAC.
   Switched off, it leaves the page exactly as the site delivers it.
 - **Codec choice.** Pick the audio codec (AAC or Opus) and video codec (H.264, VP9 or AV1)
-  where the player offers them. The popup shows what is actually playing.
+  where the player offers them. The choice is kept per site; every other site stays on Auto.
+  The popup shows what is actually playing.
+
+Have [BAE](https://github.com/etaaudio/bae) installed too? Lyte stands by wherever BAE runs, and its
+popup says so, so the two never fight over the sound.
 
 In Chrome and Firefox, click the Lyte icon to switch Purist (it turns green while on) and
 right-click it > Codecs and readout for the rest. Safari can't open a panel from a menu, so
