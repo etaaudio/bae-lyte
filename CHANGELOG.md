@@ -5,6 +5,13 @@ Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
 ## Unreleased
 
+### Changed
+- **Codec choice is per site.** The codec menus now set the codec for the site you are on
+  (the tab's site, also for players embedded in it). Every other site plays on Auto,
+  and the menus still list what each site offers first, with any other codec the browser
+  plays as a "(Force)" choice. Earlier single codec choices are not carried over:
+  everything starts on Auto.
+
 ### Fixed
 - **Lyte and BAE installed together.** Both used the same names on the page, so
   whichever loaded first took over, and Lyte's Purist switch could turn on BAE's Purist

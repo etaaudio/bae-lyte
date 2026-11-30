@@ -9,8 +9,12 @@
 (() => {
   'use strict';
   const api = globalThis.browser || globalThis.chrome;
-  const DEFAULTS = { unity: false, audioCodec: 'auto', videoCodec: 'auto' };
+  const DEFAULTS = { unity: false, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
   const isTop = window === window.top;
+  // Codec choices are per site: the tab's site, also inside an embedded player
+  // (Firefox has no ancestorOrigins, so there an embed goes by its own host).
+  const tops = location.ancestorOrigins;
+  const HOST = (tops && tops.length ? new URL(tops[tops.length - 1]).hostname : location.hostname).replace(/^www\./, '');
 
   // Safari ignores "world": "MAIN", so page.js stopped in this world without
   // marking the page. Load it into the page's world with a script tag instead.
@@ -31,9 +35,10 @@
   };
   const pick = value => (typeof value === 'string' && /^[a-z0-9.-]{1,16}$/.test(value) ? value : 'auto');
   const push = s => {
+    const site = (s.codecs && s.codecs[HOST]) || {}; // a site never set plays on Auto
     publish('lyte-unity', s.unity ? '1' : '0');
-    publish('lyte-audio', pick(s.audioCodec));
-    publish('lyte-video', pick(s.videoCodec));
+    publish('lyte-audio', pick(site.audioCodec));
+    publish('lyte-video', pick(site.videoCodec));
     document.dispatchEvent(new Event('lyte-settings'));
   };
 
@@ -47,6 +52,7 @@
     document.dispatchEvent(new Event('lyte-query'));
     const root = document.documentElement;
     const reply = {
+      host: HOST,
       pageScript: !!root && root.getAttribute('data-lyte-page') === '1',
       status: (root && root.getAttribute('data-lyte-status')) || ''
     };
