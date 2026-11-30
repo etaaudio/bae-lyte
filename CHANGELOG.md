@@ -3,6 +3,15 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## Unreleased
+
+### Fixed
+- **Lyte and BAE installed together.** Both used the same names on the page, so
+  whichever loaded first took over, and Lyte's Purist switch could turn on BAE's Purist
+  and bypass B-Mode. Lyte now uses its own `lyte-` names and stands by on pages where
+  BAE runs: its popup says so and greys out its controls, so BAE's settings apply.
+  Your Purist and codec choices carry over from 1.6.
+
 ## 1.6 (2026-11-29)
 
 ### Added

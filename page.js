@@ -17,8 +17,12 @@
   // where none of this would have any effect.
   const ext = globalThis.browser || globalThis.chrome;
   if (ext && ext.runtime && ext.runtime.id) return;
-  if (window.__ytaPage) return;
-  window.__ytaPage = true;
+  if (window.__lytePage) return;
+  window.__lytePage = true;
+  // BAE does everything Lyte does and owns the audio engine. When its page
+  // script is here too (in either load order), Lyte stands by: every patch
+  // below passes straight through, and the popup says so.
+  const bae = () => window.__baePage === true;
 
   /* -------------------------------- settings -------------------------------- */
 
@@ -29,17 +33,25 @@
     const el = root();
     let value = el ? el.getAttribute('data-' + name) : null;
     if (value === null) {
-      try { value = localStorage.getItem(name); } catch (_) { value = null; }
+      // Lyte 1.6 and older cached these as yta-*: read those until the bridge
+      // writes the new names, so the first load after updating keeps the
+      // user's codec and Purist choice. If BAE wrote them, Lyte stands by anyway.
+      try { value = localStorage.getItem(name) ?? localStorage.getItem(name.replace(/^lyte-/, 'yta-')); } catch (_) { value = null; }
     }
     return value || '';
   }
   // A codec family id like 'flac' or 'h264'; anything else means Auto.
   const codec = name => (/^[a-z0-9.-]{1,16}$/.test(read(name)) ? read(name) : 'auto');
-  const settings = {};
+  const own = {}; // what Lyte's popup asked for
+  const settings = { // what Lyte acts on
+    get unity() { return own.unity && !bae(); },
+    get audio() { return bae() ? 'auto' : own.audio; },
+    get video() { return bae() ? 'auto' : own.video; }
+  };
   function load() {
-    settings.unity = read('yta-unity') === '1';
-    settings.audio = codec('yta-audio');
-    settings.video = codec('yta-video');
+    own.unity = read('lyte-unity') === '1';
+    own.audio = codec('lyte-audio');
+    own.video = codec('lyte-video');
   }
   load();
 
@@ -47,7 +59,7 @@
   const SITE = /(^|\.)youtube(-nocookie)?\.com$/.test(HOST) ? 'youtube'
     : /(^|\.)spotify\.com$/.test(HOST) ? 'spotify' : 'other';
 
-  root() && root().setAttribute('data-yta-page', '1');
+  root() && root().setAttribute('data-lyte-page', '1');
 
   function wrap(owner, name, build) {
     if (owner && typeof owner[name] === 'function') owner[name] = build(owner[name]);
@@ -494,19 +506,19 @@
 
   /* --------------------------- talking to bridge.js --------------------------- */
 
-  document.addEventListener('yta-settings', () => {
+  document.addEventListener('lyte-settings', () => {
     const was = settings.unity;
     load();
     if (patchable && settings.unity) everyMedia().forEach(hold);
     else if (patchable && was) everyMedia().forEach(release);
   });
 
-  document.addEventListener('yta-query', () => {
+  document.addEventListener('lyte-query', () => {
     const el = root();
     if (!el) return;
-    el.setAttribute('data-yta-page', '1');
-    el.setAttribute('data-yta-status', JSON.stringify({
-      site: SITE, unity: settings.unity, canPatch: patchable,
+    el.setAttribute('data-lyte-page', '1');
+    el.setAttribute('data-lyte-status', JSON.stringify({
+      site: SITE, unity: own.unity, bae: bae(), canPatch: patchable,
       ...codecStatus(everyMedia().find(m => !m.paused) || everyMedia()[0])
     }));
   });
