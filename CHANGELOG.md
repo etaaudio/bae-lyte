@@ -3,6 +3,14 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 4.0.2 (2026-11-30)
+
+### Changed
+- **Double-click the icon for the panel.** A click on Lyte's icon switches Purist in every
+  browser, Safari included, where it used to open the panel. Double-click it for the codecs
+  and readout. In Chrome and Firefox, right-click > Codecs and readout still works.
+  A single click now waits a third of a second, in case a second click follows.
+
 ## 4.0 (2026-11-30)
 
 Lyte and BAE now share version numbers, so Lyte goes from 1.6 straight to 4.0.
