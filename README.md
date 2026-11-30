@@ -27,7 +27,9 @@ in the popup and approve it in the browser's prompt. Nothing runs on a site you 
 
 ## Install
 
-Download the package for your browser from [Releases](https://github.com/etaaudio/bae-lyte/releases)
+Chrome: [Lyte on the Chrome Web Store](https://chromewebstore.google.com/detail/lyte/eadaojpnolnfoedmfkiadniiadokhmdg).
+
+Or download the package for your browser from [Releases](https://github.com/etaaudio/bae-lyte/releases)
 (what changed in each version: [CHANGELOG.md](CHANGELOG.md)):
 `lyte-chrome.zip`, `lyte-firefox.zip` or `lyte-safari.zip` (a Mac app; until it is signed,
 turn on Safari's Develop > Allow Unsigned Extensions).
