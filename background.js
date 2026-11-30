@@ -70,3 +70,55 @@
   api.runtime.onInstalled.addListener(() => sync().catch(log));
   api.runtime.onStartup.addListener(() => sync().catch(log));
 })();
+
+// The toolbar icon is the Purist switch. Click: Purist on or off (the icon turns
+// green). On a site Lyte isn't on for yet, the click asks to turn it on instead.
+// Right-click > "Codecs and readout" opens the popup with everything else.
+(() => {
+  'use strict';
+  const api = globalThis.browser || globalThis.chrome;
+  const action = api && (api.action || api.browserAction);
+  if (!action || !action.onClicked || !api.contextMenus) return;
+  // Safari can't open the popup from a menu, so its build keeps the popup on click.
+  if (api.runtime.getManifest().action.default_popup) return;
+  const BUILT_IN = api.runtime.getManifest().host_permissions;
+  const log = error => console.error('Lyte:', error);
+  const toggle = () => api.storage.local.get({ unity: false })
+    .then(({ unity }) => api.storage.local.set({ unity: !unity }));
+
+  action.onClicked.addListener(tab => {
+    let origin;
+    try { origin = new URL(tab.url).origin; } catch (_) { return toggle().catch(log); }
+    if (!/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url))) {
+      return toggle().catch(log);
+    }
+    // request() has to start inside the click, so ask first and compare after:
+    // a site that was already on just switches; a new one only gets turned on.
+    const origins = [origin + '/*'];
+    const before = api.permissions.contains({ origins });
+    api.permissions.request({ origins })
+      .then(granted => before.then(was => { if (granted && was) return toggle(); }))
+      .catch(log);
+  });
+
+  api.runtime.onInstalled.addListener(() => {
+    api.contextMenus.create({ id: 'panel', title: 'Codecs and readout', contexts: ['action'] }, () => void api.runtime.lastError);
+  });
+  // Safari shows the menu item but won't open the popup (and may not say so):
+  // if the popup doesn't report in, open the same panel in a small window.
+  // ponytail: 600 ms guess for the popup to load; raise it if a slow machine gets a window too
+  api.contextMenus.onClicked.addListener(async (info, tab) => {
+    if (info.menuItemId !== 'panel') return;
+    const opened = new Promise(resolve => {
+      const hear = message => { if (message && message.type === 'lyte-opened') resolve(true); };
+      api.runtime.onMessage.addListener(hear);
+      setTimeout(() => { api.runtime.onMessage.removeListener(hear); resolve(false); }, 600);
+    });
+    // No await before openPopup: Safari only opens it while the click still counts.
+    const set = action.setPopup({ popup: 'popup.html' });
+    try { await Promise.all([set, action.openPopup()]); } catch (error) { /* not supported here */ }
+    action.setPopup({ popup: '' }).catch(log);
+    if (await opened || !tab) return;
+    api.windows.create({ url: api.runtime.getURL('popup.html?tab=' + tab.id), type: 'popup', width: 340, height: 470 }).catch(log);
+  });
+})();

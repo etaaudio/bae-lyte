@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Lyte",
-  "version": "1.5",
+  "version": "1.6",
   "description": "Purist playback and a live codec readout for web audio and video. From the makers of BAE.",
   "permissions": [
     "storage",
     "scripting",
-    "activeTab"
+    "activeTab",
+    "contextMenus"
   ],
   "host_permissions": [
     "https://*.youtube.com/*",
@@ -14,8 +15,7 @@
     "https://open.spotify.com/*"
   ],
   "action": {
-    "default_title": "Lyte",
-    "default_popup": "popup.html",
+    "default_title": "Lyte: click to switch Purist",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
