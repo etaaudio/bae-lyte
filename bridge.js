@@ -15,7 +15,7 @@
   // Safari ignores "world": "MAIN", so page.js stopped in this world without
   // marking the page. Load it into the page's world with a script tag instead.
   // ponytail: the tag loads async, a moment after document_start; fine for players that check codecs later
-  if (document.documentElement && !document.documentElement.hasAttribute('data-yta-page')) {
+  if (document.documentElement && !document.documentElement.hasAttribute('data-lyte-page')) {
     const s = document.createElement('script');
     s.src = api.runtime.getURL('page.js');
     s.onload = () => s.remove();
@@ -31,10 +31,10 @@
   };
   const pick = value => (typeof value === 'string' && /^[a-z0-9.-]{1,16}$/.test(value) ? value : 'auto');
   const push = s => {
-    publish('yta-unity', s.unity ? '1' : '0');
-    publish('yta-audio', pick(s.audioCodec));
-    publish('yta-video', pick(s.videoCodec));
-    document.dispatchEvent(new Event('yta-settings'));
+    publish('lyte-unity', s.unity ? '1' : '0');
+    publish('lyte-audio', pick(s.audioCodec));
+    publish('lyte-video', pick(s.videoCodec));
+    document.dispatchEvent(new Event('lyte-settings'));
   };
 
   const load = () => api.storage.local.get(DEFAULTS).then(push, () => {});
@@ -44,11 +44,11 @@
   api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!message || (message.type !== 'yta-status' && message.type !== 'yta-apply')) return;
     if (message.type === 'yta-apply') push({ ...DEFAULTS, ...(message.settings || {}) });
-    document.dispatchEvent(new Event('yta-query'));
+    document.dispatchEvent(new Event('lyte-query'));
     const root = document.documentElement;
     const reply = {
-      pageScript: !!root && root.getAttribute('data-yta-page') === '1',
-      status: (root && root.getAttribute('data-yta-status')) || ''
+      pageScript: !!root && root.getAttribute('data-lyte-page') === '1',
+      status: (root && root.getAttribute('data-lyte-status')) || ''
     };
     if (isTop) { sendResponse(reply); return; }
     // Embedded player on another site: answer late, so the page itself wins.

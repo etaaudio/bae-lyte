@@ -29,6 +29,7 @@
   .purist[aria-checked="true"] .track { background:var(--icon-green); }
   .purist[aria-checked="true"] .track::after { transform:translateX(18px); background:color-mix(in srgb, var(--icon-green) 12%, var(--paper)); }
   @media (prefers-reduced-motion: reduce) { .purist, .purist *, .track, .track::after { transition:none; } }
+  .purist:disabled, select:disabled { opacity:.45; cursor:default; } /* BAE has this page */
   label { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
   select { font:inherit; width:150px; padding:4px 8px; border:1px solid var(--groove); border-radius:8px; background-color:var(--paper); color:var(--ink); }
   p { margin:10px 0 0; color:var(--soft); }

@@ -84,11 +84,15 @@ async function ask(message) {
   try { return (await api.tabs.sendMessage(tabId, message)) || null; } catch (_) { return null; }
 }
 
+let baeHere = false; // BAE's page script is on this tab, so Lyte stands by
 function show() {
   el('purist').setAttribute('aria-checked', String(!!settings.unity));
-  el('modeNote').textContent = settings.unity
-    ? 'Normalization bypassed. Set your level on your amp or DAC.'
-    : 'Playing as the site delivers it.';
+  el('modeNote').textContent = baeHere
+    ? 'BAE is on this page too and handles its sound, so Lyte is standing by. Use BAE\'s popup.'
+    : settings.unity
+      ? 'Normalization bypassed. Set your level on your amp or DAC.'
+      : 'Playing as the site delivers it.';
+  for (const id of ['purist', 'audioCodec', 'videoCodec']) el(id).disabled = baeHere;
   fillPicker(el('audioCodec'), 'audio', lastChoices.audio, settings.audioCodec);
   fillPicker(el('videoCodec'), 'video', lastChoices.video, settings.videoCodec);
 }
@@ -121,6 +125,7 @@ function render(reply) {
     return;
   }
   if (status.choices) lastChoices = status.choices;
+  if (baeHere !== !!status.bae) { baeHere = !!status.bae; show(); }
   fillPicker(el('audioCodec'), 'audio', lastChoices.audio, settings.audioCodec);
   fillPicker(el('videoCodec'), 'video', lastChoices.video, settings.videoCodec);
   const audio = audioLine(status);
