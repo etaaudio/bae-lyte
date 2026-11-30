@@ -26,7 +26,8 @@ in the popup and approve it in the browser's prompt. Nothing runs on a site you 
 
 ## Install
 
-Download the package for your browser from [Releases](https://github.com/etaaudio/bae-lyte/releases):
+Download the package for your browser from [Releases](https://github.com/etaaudio/bae-lyte/releases)
+(what changed in each version: [CHANGELOG.md](CHANGELOG.md)):
 `lyte-chrome.zip`, `lyte-firefox.zip` or `lyte-safari.zip` (a Mac app; until it is signed,
 turn on Safari's Develop > Allow Unsigned Extensions).
 
@@ -45,8 +46,10 @@ Mute and fades to silence are always honoured. `bridge.js` passes your saved set
 
 ## Releasing
 
-Set `"version"` in `manifest.json`, commit, then `git tag v1.1 && git push && git push origin v1.1`.
-GitHub builds the three packages and attaches them to a Release.
+Set `"version"` in `manifest.json` and add a section for it at the top of
+[CHANGELOG.md](CHANGELOG.md), commit, then `git tag v1.7 && git push && git push origin v1.7`.
+GitHub builds the three packages and attaches them to a Release, with that changelog
+section as its notes. The release fails if the section is missing.
 
 ## Credits
 
