@@ -24,7 +24,8 @@ and both follow. Codec picks combine per site: whichever extension picked a code
 where both did, Lyte's wins. BAE's other features keep working while Purist is off.
 
 Click the Lyte icon to switch Purist (it turns green while on). Double-click it for the
-codecs and readout; in Chrome and Firefox, right-click it > Codecs and readout works too.
+codecs and readout, or right-click it > Codecs and readout (in Safari that's also on the page's
+right-click menu, as Lyte: Codecs and readout).
 
 Under 900 lines of plain JavaScript, no dependencies, no build step. Its only request is for the
 start of the file or playlist the page is already playing, to read its format.

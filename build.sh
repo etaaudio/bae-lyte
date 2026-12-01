@@ -20,7 +20,7 @@ pack firefox 'del(.background.service_worker, .minimum_chrome_version)'
 # ponytail: the Mac app keeps the name BAELyte (it sets the bundle ID); rename it with a new ID at App Store submission
 # ponytail: ad-hoc signed (runs with Safari's Allow Unsigned Extensions); use a real identity once the Apple developer account is ready
 if xcrun --find safari-web-extension-converter >/dev/null 2>&1; then
-  pack safari '.permissions -= ["contextMenus"] | . + {web_accessible_resources: [{resources: ["page.js"], matches: ["http://*/*", "https://*/*"]}]}'
+  pack safari '. + {web_accessible_resources: [{resources: ["page.js"], matches: ["http://*/*", "https://*/*"]}]}'
   xcrun safari-web-extension-converter "dist/lyte-$V-safari" --project-location dist/xcode \
     --app-name BAELyte --bundle-identifier com.etaaudio.BAELyte --macos-only --no-open --no-prompt --force
   xcodebuild -quiet -project dist/xcode/BAELyte/BAELyte.xcodeproj -scheme BAELyte -configuration Release \
