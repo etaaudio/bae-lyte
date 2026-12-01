@@ -25,9 +25,64 @@
     return settings.unity ? 'green' : 'default'; // purist-only build: nothing else changes the sound
   }
 
+  // The switch animation. At toolbar sizes both icons are the same pill with a
+  // see-through knob: blue with the knob left (off), green with it right (on).
+  // Frames are drawn here, the knob at p (0 left, 1 right) on a colour c of the
+  // way from blue (0) to green (1), shapes measured from the 16 and 32 px PNGs.
+  // A click leans the knob at once; the switch slides it the rest of the way; a
+  // double-click puts it back. The last frame stays up: swapping in the PNG
+  // after would flash. Without OffscreenCanvas the icon just changes.
+  const BLUE = [52, 120, 246], GREEN = [32, 179, 125];
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const canDraw = typeof OffscreenCanvas === 'function';
+  let shown = null; // { p, c } as last drawn or set
+  let run = 0;      // bumps to cancel an animation in flight
+
+  function frame(p, c, size) {
+    const g = new OffscreenCanvas(size, size).getContext('2d');
+    g.beginPath(); g.roundRect(0.021 * size, 0.219 * size, 0.958 * size, 0.562 * size, 0.281 * size);
+    g.fillStyle = `rgb(${BLUE.map((v, i) => Math.round(lerp(v, GREEN[i], c))).join(',')})`; g.fill();
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath(); g.arc(lerp(0.297, 0.703, p) * size, size / 2, 0.203 * size, 0, 2 * Math.PI); g.fill();
+    return g.getImageData(0, 0, size, size);
+  }
+  const draw = (p, c) => action.setIcon({ imageData: { 16: frame(p, c, 16), 32: frame(p, c, 32) } });
+
+  // Move from what's shown to `to` over ms, then call done (unless overtaken).
+  function animate(to, ms, done) {
+    const id = ++run, from = shown || to, steps = Math.max(1, Math.round(ms / 30));
+    for (let i = 1; i <= steps; i++) {
+      setTimeout(() => {
+        if (id !== run) return;
+        const t = i / steps, e = 1 - (1 - t) * (1 - t); // ease out
+        shown = { p: lerp(from.p, to.p, e), c: lerp(from.c, to.c, e) };
+        Promise.resolve(draw(shown.p, shown.c)).catch(() => {});
+        if (i === steps && done) done();
+      }, i * (ms / steps));
+    }
+  }
+  const atRest = on => ({ p: on ? 1 : 0, c: on ? 1 : 0 });
+  const setPng = on => { shown = atRest(on); return action.setIcon({ path: paths(on ? 'green' : 'default') }); };
+  globalThis.lyteLean = () => {
+    if (!canDraw || !shown) return;
+    const on = shown.c > 0.5;
+    animate({ p: on ? 0.7 : 0.3, c: on ? 1 : 0 }, 90);
+  };
+  globalThis.lyteUnlean = () => {
+    if (!canDraw || !shown) return;
+    const on = shown.c > 0.5;
+    animate(atRest(on), 90);
+  };
+
   function refresh() {
     Promise.resolve(api.storage.local.get(WATCHED))
-      .then(settings => action.setIcon({ path: paths(stateOf(settings)) }))
+      .then(settings => {
+        const on = stateOf(settings) === 'green';
+        const there = shown && shown.p === (on ? 1 : 0) && shown.c === (on ? 1 : 0);
+        if (!canDraw || !shown) { run++; return setPng(on); }
+        if (there) return; // already showing it: redrawing would flicker
+        animate(atRest(on), 180);
+      })
       .catch(() => { /* the icon keeps its last colour */ });
   }
 
@@ -106,7 +161,7 @@
   }
 
   // A click waits a moment in case a second one makes it a double-click.
-  // ponytail: 400 ms double-click window; 300 missed slower double-clicks. macOS's default is about 500
+  // ponytail: 500 ms double-click window, about macOS's default; 300 and 400 still missed some double-clicks
   let pending = null;
   // Sites already turned on, known without waiting, so a click on them counts as a switch at once.
   const allowed = new Set();
@@ -117,8 +172,9 @@
     try { origin = new URL(tab.url).origin; } catch (_) { origin = ''; }
     const builtIn = !/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url));
     if (builtIn || allowed.has(origin)) {
-      if (pending) { clearTimeout(pending); pending = null; return openPanel(tab); }
-      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 400);
+      if (pending) { clearTimeout(pending); pending = null; globalThis.lyteUnlean?.(); return openPanel(tab); }
+      globalThis.lyteLean?.(); // the knob nudges at once, so the click shows
+      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 500);
       return;
     }
     // request() has to start inside the click, so ask first and compare after:
