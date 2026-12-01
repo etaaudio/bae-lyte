@@ -3,6 +3,13 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 4.0.5 (2026-11-30)
+
+### Fixed
+- **Double-click opens the panel more reliably.** A click now waits 500 ms (about macOS's
+  default double-click speed) for a second click before it switches Purist, so the panel
+  gets the chance to pop up. A single click switches a moment later than before.
+
 ## 4.0.4 (2026-11-30)
 
 ### Fixed

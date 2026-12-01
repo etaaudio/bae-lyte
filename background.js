@@ -106,7 +106,7 @@
   }
 
   // A click waits a moment in case a second one makes it a double-click.
-  // ponytail: 400 ms double-click window; 300 missed slower double-clicks. macOS's default is about 500
+  // ponytail: 500 ms double-click window, about macOS's default; 300 and 400 still missed some double-clicks
   let pending = null;
   // Sites already turned on, known without waiting, so a click on them counts as a switch at once.
   const allowed = new Set();
@@ -118,7 +118,7 @@
     const builtIn = !/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url));
     if (builtIn || allowed.has(origin)) {
       if (pending) { clearTimeout(pending); pending = null; return openPanel(tab); }
-      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 400);
+      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 500);
       return;
     }
     // request() has to start inside the click, so ask first and compare after:
