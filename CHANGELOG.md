@@ -3,6 +3,11 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 5.0 (2026-12-01)
+
+Lyte and BAE share version numbers, so Lyte moves to 5.0 alongside BAE 5.0. Nothing in
+Lyte changes beyond 4.0.6.
+
 ## 4.0.6 (2026-12-01)
 
 Lyte's Purist card now matches BAE's, and the codec note is plainer.
