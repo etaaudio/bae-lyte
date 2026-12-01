@@ -30,5 +30,7 @@ if xcrun --find safari-web-extension-converter >/dev/null 2>&1; then
   codesign -d --entitlements - "$app/Contents/PlugIns/BAELyte Extension.appex" | grep -q app-sandbox
   rm "dist/lyte-$V-safari.zip"
   ditto -c -k --keepParent "$app" "dist/lyte-$V-safari.zip"
+  # so Safari never picks up this build copy instead of the installed one
+  /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$app" 2>/dev/null || true
 fi
 ls -l dist/*.zip
