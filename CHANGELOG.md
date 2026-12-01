@@ -5,6 +5,8 @@ Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
 ## 4.0.6 (2026-12-01)
 
+Lyte's Purist card now matches BAE's, and the codec note is plainer.
+
 ### Changed
 - **Purist card drawn like BAE's.** A solid tile, Lyte blue when off and green when Purist is on, with a soft
   glow and a white switch whose knob takes the tile's colour. The toolbar icon is unchanged.
