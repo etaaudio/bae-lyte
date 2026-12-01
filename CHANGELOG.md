@@ -3,6 +3,13 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 4.0.6 (2026-12-01)
+
+### Changed
+- **One line under the codec menus.** The popup now says "Your current browser settings."
+  where it used to name the site and say where the figures were read from. The note about
+  BAE's codec pick and any codec warning still show when they apply.
+
 ## 4.0.5 (2026-11-30)
 
 ### Fixed
