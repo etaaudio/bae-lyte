@@ -25,30 +25,25 @@
     return settings.unity ? 'green' : 'default'; // purist-only build: nothing else changes the sound
   }
 
-  // The switch animation. Frames are drawn here: the knob at p (0 left, 1 right)
-  // on a look c of the way from the blue icon (0) to the green one (1), shapes
-  // measured from the PNGs, which stay the resting icons. A click leans the knob
-  // at once; the switch then slides it the rest of the way; a double-click puts
-  // it back. Without OffscreenCanvas the icon just changes, as before.
+  // The switch animation. At toolbar sizes both icons are the same pill with a
+  // see-through knob: blue with the knob left (off), green with it right (on).
+  // Frames are drawn here, the knob at p (0 left, 1 right) on a colour c of the
+  // way from blue (0) to green (1), shapes measured from the 16 and 32 px PNGs.
+  // A click leans the knob at once; the switch slides it the rest of the way; a
+  // double-click puts it back. The last frame stays up: swapping in the PNG
+  // after would flash. Without OffscreenCanvas the icon just changes.
   const BLUE = [52, 120, 246], GREEN = [32, 179, 125];
   const lerp = (a, b, t) => a + (b - a) * t;
-  const rgb = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`;
   const canDraw = typeof OffscreenCanvas === 'function';
   let shown = null; // { p, c } as last drawn or set
   let run = 0;      // bumps to cancel an animation in flight
 
   function frame(p, c, size) {
     const g = new OffscreenCanvas(size, size).getContext('2d');
-    const box = (x0, y0, x1, y1, r) => { g.beginPath(); g.roundRect(x0 * size, y0 * size, (x1 - x0) * size, (y1 - y0) * size, r * size); };
-    box(0.0625, 0.0625, 0.9375, 0.9375, 0.2); // the blue tile, fading out
-    g.fillStyle = rgb(BLUE, 1 - c); g.fill();
-    const y0 = lerp(0.34, 0.219, c), y1 = lerp(0.66, 0.781, c); // the track: white in the tile, then the green pill
-    box(lerp(0.199, 0.021, c), y0, lerp(0.801, 0.979, c), y1, (y1 - y0) / 2);
-    g.fillStyle = rgb(GREEN.map((v, i) => Math.round(lerp(255, v, c)))); g.fill();
-    const x = lerp(lerp(0.359, 0.3125, c), lerp(0.641, 0.6875, c), p); // the knob: blue, then a see-through hole
-    g.beginPath(); g.arc(x * size, size / 2, lerp(0.109, 0.167, c) * size, 0, 2 * Math.PI);
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = rgb([0, 0, 0], c); g.fill();
-    g.globalCompositeOperation = 'source-over'; g.fillStyle = rgb(BLUE, 1 - c); g.fill();
+    g.beginPath(); g.roundRect(0.021 * size, 0.219 * size, 0.958 * size, 0.562 * size, 0.281 * size);
+    g.fillStyle = `rgb(${BLUE.map((v, i) => Math.round(lerp(v, GREEN[i], c))).join(',')})`; g.fill();
+    g.globalCompositeOperation = 'destination-out';
+    g.beginPath(); g.arc(lerp(0.297, 0.703, p) * size, size / 2, 0.203 * size, 0, 2 * Math.PI); g.fill();
     return g.getImageData(0, 0, size, size);
   }
   const draw = (p, c) => action.setIcon({ imageData: { 16: frame(p, c, 16), 32: frame(p, c, 32) } });
@@ -76,7 +71,7 @@
   globalThis.lyteUnlean = () => {
     if (!canDraw || !shown) return;
     const on = shown.c > 0.5;
-    animate(atRest(on), 90, () => setPng(on).catch(() => {}));
+    animate(atRest(on), 90);
   };
 
   function refresh() {
@@ -84,8 +79,9 @@
       .then(settings => {
         const on = stateOf(settings) === 'green';
         const there = shown && shown.p === (on ? 1 : 0) && shown.c === (on ? 1 : 0);
-        if (!canDraw || !shown || there) { run++; return setPng(on); }
-        animate(atRest(on), 180, () => setPng(on).catch(() => {}));
+        if (!canDraw || !shown) { run++; return setPng(on); }
+        if (there) return; // already showing it: redrawing would flicker
+        animate(atRest(on), 180);
       })
       .catch(() => { /* the icon keeps its last colour */ });
   }

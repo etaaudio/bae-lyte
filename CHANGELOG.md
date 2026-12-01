@@ -12,8 +12,8 @@ Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
 ### Added
 - **The icon animates like a switch.** A click nudges the knob at once, so you can see it
-  registered; when Purist switches, the knob slides the rest of the way and the blue tile
-  turns into the green switch. A double-click puts the knob back and opens the panel.
+  registered; when Purist switches, the knob slides the rest of the way as the switch turns
+  from blue to green. A double-click puts the knob back and opens the panel.
 
 ## 4.0.4 (2026-11-30)
 
