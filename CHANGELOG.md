@@ -3,6 +3,15 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 4.0.4 (2026-11-30)
+
+### Fixed
+- **Bandcamp shows its codec and sample rate.** Bandcamp's audio comes from bcbits.com,
+  which doesn't let the page read the file, so the readout was empty. Turning Lyte on for a
+  Bandcamp site now also asks for bcbits.com, and Lyte reads the start of the file itself
+  (MP3, 44.1 kHz, 128 kbps). A Bandcamp site turned on before 4.0.4 asks once more.
+  Playback is untouched; this works in Safari too.
+
 ## 4.0.3 (2026-11-30)
 
 ### Changed

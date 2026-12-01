@@ -124,6 +124,7 @@
     // request() has to start inside the click, so ask first and compare after:
     // a site that was already on just switches; a new one only gets turned on.
     const origins = [origin + '/*'];
+    if (/^https:\/\/([^/]+\.)?bandcamp\.com$/.test(origin)) origins.push('https://*.bcbits.com/*'); // where its audio streams from
     const before = api.permissions.contains({ origins });
     api.permissions.request({ origins })
       .then(granted => before.then(was => { if (granted && was) return toggle(); }))
@@ -135,4 +136,24 @@
     api.contextMenus.create({ id: 'panel', title: 'Codecs and readout', contexts: ['action'] }, () => void api.runtime.lastError);
   });
   api.contextMenus.onClicked.addListener((info, tab) => { if (info.menuItemId === 'panel') openPanel(tab); });
+})();
+
+// The start of a Bandcamp audio file, for page.js to read its codec and sample
+// rate where the page itself isn't allowed to. bcbits.com only, so no page can
+// use this to fetch anything else.
+(() => {
+  'use strict';
+  const api = globalThis.browser || globalThis.chrome;
+  api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (!message || message.type !== 'lyte-head' || !/^https:\/\/[^/]+\.bcbits\.com\//.test(String(message.url))) return;
+    fetch(message.url, { headers: { Range: 'bytes=0-65535' } })
+      .then(r => (r.ok ? r.arrayBuffer().then(data => {
+        const b = new Uint8Array(data);
+        let text = '';
+        for (let i = 0; i < b.length; i += 8192) text += String.fromCharCode(...b.subarray(i, i + 8192));
+        return { b64: btoa(text), range: r.headers.get('content-range') };
+      }) : null))
+      .then(sendResponse, () => sendResponse(null));
+    return true;
+  });
 })();
