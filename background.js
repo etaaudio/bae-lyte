@@ -25,9 +25,68 @@
     return settings.unity ? 'green' : 'default'; // purist-only build: nothing else changes the sound
   }
 
+  // The switch animation. Frames are drawn here: the knob at p (0 left, 1 right)
+  // on a look c of the way from the blue icon (0) to the green one (1), shapes
+  // measured from the PNGs, which stay the resting icons. A click leans the knob
+  // at once; the switch then slides it the rest of the way; a double-click puts
+  // it back. Without OffscreenCanvas the icon just changes, as before.
+  const BLUE = [52, 120, 246], GREEN = [32, 179, 125];
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rgb = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`;
+  const canDraw = typeof OffscreenCanvas === 'function';
+  let shown = null; // { p, c } as last drawn or set
+  let run = 0;      // bumps to cancel an animation in flight
+
+  function frame(p, c, size) {
+    const g = new OffscreenCanvas(size, size).getContext('2d');
+    const box = (x0, y0, x1, y1, r) => { g.beginPath(); g.roundRect(x0 * size, y0 * size, (x1 - x0) * size, (y1 - y0) * size, r * size); };
+    box(0.0625, 0.0625, 0.9375, 0.9375, 0.2); // the blue tile, fading out
+    g.fillStyle = rgb(BLUE, 1 - c); g.fill();
+    const y0 = lerp(0.34, 0.219, c), y1 = lerp(0.66, 0.781, c); // the track: white in the tile, then the green pill
+    box(lerp(0.199, 0.021, c), y0, lerp(0.801, 0.979, c), y1, (y1 - y0) / 2);
+    g.fillStyle = rgb(GREEN.map((v, i) => Math.round(lerp(255, v, c)))); g.fill();
+    const x = lerp(lerp(0.359, 0.3125, c), lerp(0.641, 0.6875, c), p); // the knob: blue, then a see-through hole
+    g.beginPath(); g.arc(x * size, size / 2, lerp(0.109, 0.167, c) * size, 0, 2 * Math.PI);
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = rgb([0, 0, 0], c); g.fill();
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = rgb(BLUE, 1 - c); g.fill();
+    return g.getImageData(0, 0, size, size);
+  }
+  const draw = (p, c) => action.setIcon({ imageData: { 16: frame(p, c, 16), 32: frame(p, c, 32) } });
+
+  // Move from what's shown to `to` over ms, then call done (unless overtaken).
+  function animate(to, ms, done) {
+    const id = ++run, from = shown || to, steps = Math.max(1, Math.round(ms / 30));
+    for (let i = 1; i <= steps; i++) {
+      setTimeout(() => {
+        if (id !== run) return;
+        const t = i / steps, e = 1 - (1 - t) * (1 - t); // ease out
+        shown = { p: lerp(from.p, to.p, e), c: lerp(from.c, to.c, e) };
+        Promise.resolve(draw(shown.p, shown.c)).catch(() => {});
+        if (i === steps && done) done();
+      }, i * (ms / steps));
+    }
+  }
+  const atRest = on => ({ p: on ? 1 : 0, c: on ? 1 : 0 });
+  const setPng = on => { shown = atRest(on); return action.setIcon({ path: paths(on ? 'green' : 'default') }); };
+  globalThis.lyteLean = () => {
+    if (!canDraw || !shown) return;
+    const on = shown.c > 0.5;
+    animate({ p: on ? 0.7 : 0.3, c: on ? 1 : 0 }, 90);
+  };
+  globalThis.lyteUnlean = () => {
+    if (!canDraw || !shown) return;
+    const on = shown.c > 0.5;
+    animate(atRest(on), 90, () => setPng(on).catch(() => {}));
+  };
+
   function refresh() {
     Promise.resolve(api.storage.local.get(WATCHED))
-      .then(settings => action.setIcon({ path: paths(stateOf(settings)) }))
+      .then(settings => {
+        const on = stateOf(settings) === 'green';
+        const there = shown && shown.p === (on ? 1 : 0) && shown.c === (on ? 1 : 0);
+        if (!canDraw || !shown || there) { run++; return setPng(on); }
+        animate(atRest(on), 180, () => setPng(on).catch(() => {}));
+      })
       .catch(() => { /* the icon keeps its last colour */ });
   }
 
@@ -117,7 +176,8 @@
     try { origin = new URL(tab.url).origin; } catch (_) { origin = ''; }
     const builtIn = !/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url));
     if (builtIn || allowed.has(origin)) {
-      if (pending) { clearTimeout(pending); pending = null; return openPanel(tab); }
+      if (pending) { clearTimeout(pending); pending = null; globalThis.lyteUnlean?.(); return openPanel(tab); }
+      globalThis.lyteLean?.(); // the knob nudges at once, so the click shows
       pending = setTimeout(() => { pending = null; toggle().catch(log); }, 500);
       return;
     }
