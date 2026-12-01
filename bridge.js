@@ -9,6 +9,19 @@
 (() => {
   'use strict';
   const api = globalThis.browser || globalThis.chrome;
+
+  // Two copies of Lyte on one page (a store copy and a test copy, say) would
+  // fight over the same attributes and both fail. The first claims the page;
+  // any other stays out and only tells its popup why.
+  const claim = document.documentElement;
+  const owner = claim && claim.getAttribute('data-lyte-owner');
+  if (owner && owner !== api.runtime.id) {
+    api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      if (window === window.top && message && (message.type === 'yta-status' || message.type === 'yta-apply')) sendResponse({ duplicate: true });
+    });
+    return;
+  }
+  if (claim) claim.setAttribute('data-lyte-owner', api.runtime.id);
   const DEFAULTS = { unity: false, unityAt: 0, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
   const isTop = window === window.top;
   // Codec choices are per site: the tab's site, also inside an embedded player
@@ -58,6 +71,16 @@
 
   load();
   api.storage.onChanged.addListener((_changes, area) => { if (area === 'local') load(); });
+
+  // page.js asks for the start of a Bandcamp file it can't read itself; the
+  // background script fetches it. Only bcbits.com, checked there too.
+  document.addEventListener('lyte-head', event => {
+    let ask;
+    try { ask = JSON.parse(event.detail); } catch (_) { return; }
+    if (!ask || !/^lyte-head-[a-z0-9]+$/.test(ask.id) || !/^https:\/\/[^/]+\.bcbits\.com\//.test(ask.url)) return;
+    Promise.resolve(api.runtime.sendMessage({ type: 'lyte-head', url: ask.url })).catch(() => null)
+      .then(reply => document.dispatchEvent(new CustomEvent(ask.id, { detail: JSON.stringify(reply || null) })));
+  });
 
   api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!message || (message.type !== 'yta-status' && message.type !== 'yta-apply')) return;

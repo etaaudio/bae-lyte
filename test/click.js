@@ -13,7 +13,7 @@ globalThis.chrome = {
   storage: { local: { get: async () => ({ unity }), set: async o => { unity = o.unity; calls.push('unity:' + unity); } }, onChanged: ev('changed') },
   permissions: { getAll: async () => ({ origins: ['https://listen.example.org/*'] }), onAdded: ev('padd'), onRemoved: ev('prem'),
     contains: async () => true, request: async () => true },
-  contextMenus: { create() {}, onClicked: ev('menu') },
+  contextMenus: { create() {}, removeAll() { return Promise.resolve(); }, onClicked: ev('menu') },
   tabs: { onActivated: ev('ta'), onUpdated: ev('tu'), query: async () => [] },
   windows: { create: async () => calls.push('window') },
   scripting: { registerContentScripts: async () => {}, getRegisteredContentScripts: async () => [], unregisterContentScripts: async () => {} }
@@ -25,9 +25,9 @@ const assert = (ok, what) => { if (!ok) { console.error('FAIL', what, calls); pr
 (async () => {
   await wait(20);
   click('https://www.youtube.com/watch'); await wait(100); assert(!calls.includes('unity:true'), 'waits before switching');
-  await wait(300); assert(calls.includes('unity:true'), 'single click switches Purist');
-  calls.length = 0; click('https://www.youtube.com/watch'); await wait(100); click('https://www.youtube.com/watch'); await wait(800);
-  assert(calls.includes('openPopup') && !calls.some(c => c.startsWith('unity')), 'double-click opens the panel only');
+  await wait(450); assert(calls.includes('unity:true'), 'single click switches Purist');
+  calls.length = 0; click('https://www.youtube.com/watch'); await wait(350); click('https://www.youtube.com/watch'); await wait(800);
+  assert(calls.includes('openPopup') && !calls.some(c => c.startsWith('unity')), 'a slower double-click (350 ms) opens the panel only');
   calls.length = 0; click('https://listen.example.org/x'); click('https://listen.example.org/x'); await wait(800);
   assert(calls.includes('openPopup'), 'double-click works on a site turned on by hand');
   console.log('checks pass');

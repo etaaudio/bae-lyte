@@ -81,7 +81,7 @@
   const action = api && (api.action || api.browserAction);
   if (!action || !action.onClicked) return;
   if (api.runtime.getManifest().action.default_popup) return; // a build that opens the popup on click
-  const menus = !!api.contextMenus; // Safari's build has none
+  const menus = !!api.contextMenus;
   const BUILT_IN = api.runtime.getManifest().host_permissions;
   const log = error => console.error('Lyte:', error);
   const toggle = () => api.storage.local.get({ unity: false })
@@ -106,7 +106,7 @@
   }
 
   // A click waits a moment in case a second one makes it a double-click.
-  // ponytail: 300 ms double-click window, the usual system default
+  // ponytail: 400 ms double-click window; 300 missed slower double-clicks. macOS's default is about 500
   let pending = null;
   // Sites already turned on, known without waiting, so a click on them counts as a switch at once.
   const allowed = new Set();
@@ -118,12 +118,13 @@
     const builtIn = !/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url));
     if (builtIn || allowed.has(origin)) {
       if (pending) { clearTimeout(pending); pending = null; return openPanel(tab); }
-      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 300);
+      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 400);
       return;
     }
     // request() has to start inside the click, so ask first and compare after:
     // a site that was already on just switches; a new one only gets turned on.
     const origins = [origin + '/*'];
+    if (/^https:\/\/([^/]+\.)?bandcamp\.com$/.test(origin)) origins.push('https://*.bcbits.com/*'); // where its audio streams from
     const before = api.permissions.contains({ origins });
     api.permissions.request({ origins })
       .then(granted => before.then(was => { if (granted && was) return toggle(); }))
@@ -131,8 +132,33 @@
   });
 
   if (!menus) return;
-  api.runtime.onInstalled.addListener(() => {
-    api.contextMenus.create({ id: 'panel', title: 'Codecs and readout', contexts: ['action'] }, () => void api.runtime.lastError);
+  // Right-click the icon to open the panel. Safari may not offer menus on its
+  // toolbar icons, so there it is also on the page's own right-click menu.
+  // Made on every start: Safari forgets menus across restarts.
+  const safari = api.runtime.getURL('').startsWith('safari');
+  Promise.resolve(api.contextMenus.removeAll()).catch(() => {}).then(() => {
+    api.contextMenus.create({ id: 'panel', title: safari ? 'Lyte: Codecs and readout' : 'Codecs and readout',
+      contexts: safari ? ['action', 'page'] : ['action'] }, () => void api.runtime.lastError);
   });
   api.contextMenus.onClicked.addListener((info, tab) => { if (info.menuItemId === 'panel') openPanel(tab); });
+})();
+
+// The start of a Bandcamp audio file, for page.js to read its codec and sample
+// rate where the page itself isn't allowed to. bcbits.com only, so no page can
+// use this to fetch anything else.
+(() => {
+  'use strict';
+  const api = globalThis.browser || globalThis.chrome;
+  api.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (!message || message.type !== 'lyte-head' || !/^https:\/\/[^/]+\.bcbits\.com\//.test(String(message.url))) return;
+    fetch(message.url, { headers: { Range: 'bytes=0-65535' } })
+      .then(r => (r.ok ? r.arrayBuffer().then(data => {
+        const b = new Uint8Array(data);
+        let text = '';
+        for (let i = 0; i < b.length; i += 8192) text += String.fromCharCode(...b.subarray(i, i + 8192));
+        return { b64: btoa(text), range: r.headers.get('content-range') };
+      }) : null))
+      .then(sendResponse, () => sendResponse(null));
+    return true;
+  });
 })();

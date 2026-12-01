@@ -129,6 +129,11 @@ function render(reply) {
   let status = null;
   try { status = reply && JSON.parse(reply.status); } catch (_) { /* below */ }
   line.classList.remove('bad');
+  if (reply && reply.duplicate) {
+    line.textContent = 'Another copy of Lyte is running here. Turn off all but one, then reload this tab.';
+    line.classList.add('bad');
+    return;
+  }
   if (!status) {
     line.textContent = Date.now() < reloadingUntil ? 'Reloading the tab...' : 'Reload this tab, then try again.';
     if (Date.now() >= reloadingUntil) line.classList.add('bad');
@@ -157,6 +162,7 @@ async function siteAllowed(tab) {
   if (!tab || !/^https?:/.test(tab.url || '')) return true; // nothing to ask for here
   const url = new URL(tab.url);
   const origins = [url.origin + '/*'];
+  if (/(^|\.)bandcamp\.com$/.test(url.hostname)) origins.push('https://*.bcbits.com/*'); // where its audio streams from
   try { if (await api.permissions.contains({ origins })) return true; } catch (_) { return true; }
   el('host').textContent = url.hostname;
   el('access').hidden = false;

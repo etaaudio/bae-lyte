@@ -3,6 +3,25 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 4.0.4 (2026-11-30)
+
+### Fixed
+- **Two copies no longer break each other.** With two copies of Lyte on (a store copy and a
+  test copy, say), both wrote to the same page and both failed. The first copy now claims
+  the page; the other stays out, and its popup says another copy is running.
+- **Bandcamp shows its codec and sample rate.** Bandcamp's audio comes from bcbits.com,
+  which doesn't let the page read the file, so the readout was empty. Turning Lyte on for a
+  Bandcamp site now also asks for bcbits.com, and Lyte reads the start of the file itself
+  (MP3, 44.1 kHz, 128 kbps). A Bandcamp site turned on before 4.0.4 asks once more.
+  Playback is untouched; this works in Safari too.
+- **Double-click is more forgiving.** The icon now waits 400 ms for a second click instead of
+  300, so slower double-clicks open the panel instead of switching Purist.
+
+### Added
+- **Right-click opens the panel in Safari too.** Chrome and Firefox already had *Codecs and
+  readout* on the icon's right-click menu. Safari now has it as well, and also on the page's
+  right-click menu (as *Lyte: Codecs and readout*), in case Safari doesn't show it on the icon.
+
 ## 4.0.3 (2026-11-30)
 
 ### Changed
