@@ -56,14 +56,6 @@ function fillPicker(select, kind, choices, chosen) {
   select.value = chosen;
 }
 
-// Where the popup's figures came from, in one sentence.
-const SOURCE = {
-  stream: 'Read from the stream itself.',
-  hls: 'Read from the stream\'s playlist and header.',
-  file: 'Read from the audio file.',
-  hidden: 'This player streams out of the extension\'s sight: the bit rate is measured, the codec is a best guess.'
-};
-
 // "FLAC · 24-bit · 96 kHz · 2116 kbps"
 const audioLine = s => [s.audioName && s.audioName + (s.likely ? ' (likely)' : ''), s.audioBits ? s.audioBits + '-bit' : '',
   s.audioRate ? s.audioRate / 1000 + ' kHz' : '', s.audioKbps ? s.audioKbps + ' kbps' : ''].filter(Boolean).join(' · ');
@@ -93,7 +85,7 @@ const codecLabel = (kind, id) => (MENU[kind].find(m => m[0] === id) || [id, id.t
 function show() {
   el('purist').setAttribute('aria-checked', String(!!settings.unity));
   const fromBae = ['audio', 'video'].filter(k => bae[k] !== 'auto' && chosen(k + 'Codec') === 'auto').map(k => codecLabel(k, bae[k]) + ' ' + k);
-  el('siteNote').textContent = (host ? 'For ' + host + '. Other sites stay on Auto.' : '') +
+  el('siteNote').textContent = 'Your current browser settings.' +
     (fromBae.length ? ' BAE picked ' + fromBae.join(' and ') + ' here; it applies while Lyte stays on Auto.' : '');
   el('baeNote').hidden = !bae.here;
   el('modeNote').textContent = settings.unity
@@ -152,7 +144,6 @@ function render(reply) {
   const note = [forcedNote('audio', chosen('audioCodec'), status), forcedNote('video', chosen('videoCodec'), status)].filter(Boolean).join(' ');
   el('codecNote').textContent = note;
   el('codecNote').hidden = !note;
-  el('source').textContent = SOURCE[status.how] || '';
 }
 
 // Sites beyond YouTube and Spotify need the user's OK. On a site that isn't
