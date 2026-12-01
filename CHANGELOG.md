@@ -6,6 +6,8 @@ Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 ## 4.0.6 (2026-12-01)
 
 ### Changed
+- **Purist card drawn like BAE's.** A solid tile, Lyte blue when off and green when Purist is on, with a soft
+  glow and a white switch whose knob takes the tile's colour. The toolbar icon is unchanged.
 - **One line under the codec menus.** The popup now says "Your current browser settings."
   where it used to name the site and say where the figures were read from. The note about
   BAE's codec pick and any codec warning still show when they apply.
