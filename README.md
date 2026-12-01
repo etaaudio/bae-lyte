@@ -3,8 +3,8 @@
 Purist playback and a live codec readout, from the makers of [BAE](https://github.com/etaaudio/bae).
 
 <p>
-  <img src="screenshots/hear.png" width="32%" alt="The live readout, with the Purist card blue while off">
-  <img src="screenshots/purist.png" width="32%" alt="Purist on: the whole card turns green">
+  <img src="screenshots/hear.png" width="32%" alt="The live readout, with the Purist card a solid blue tile while off">
+  <img src="screenshots/purist.png" width="32%" alt="Purist on: the card turns a solid, glowing green">
   <img src="screenshots/sites.png" width="32%" alt="Turn on for this site, on a site that isn't on yet">
   <img src="screenshots/codec-per-site.png" width="32%" alt="Codec choice for youtube.com: Opus and AV1, with other sites left on Auto">
   <img src="screenshots/with-bae.png" width="32%" alt="With BAE installed too: Purist shared, and BAE's Opus pick applying where Lyte is on Auto">
