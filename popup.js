@@ -6,7 +6,7 @@
 
 // Lyte's popup: the Purist switch, plus the codec pickers. Nothing else.
 const api = globalThis.browser || globalThis.chrome;
-const DEFAULTS = { unity: false, unityAt: 0, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
+const DEFAULTS = { unity: false, unityAt: 0, codecs: {}, baeState: '' }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
 const settings = { ...DEFAULTS };
 let host = ''; // the site the codec menus are for, as the page names it
 const chosen = key => (settings.codecs[host] || {})[key] || 'auto'; // a site never set plays on Auto
@@ -84,6 +84,8 @@ let bae = { here: false, audio: 'auto', video: 'auto' };
 const codecLabel = (kind, id) => (MENU[kind].find(m => m[0] === id) || [id, id.toUpperCase()])[1];
 function show() {
   el('purist').setAttribute('aria-checked', String(!!settings.unity));
+  el('purist').dataset.bae = settings.baeState || ''; // BAE's colour when Purist is off: amber for Tone
+  el('puristLabel').textContent = settings.baeState === 'tone' && !settings.unity ? 'Tone' : 'Purist';
   const fromBae = ['audio', 'video'].filter(k => bae[k] !== 'auto' && chosen(k + 'Codec') === 'auto').map(k => codecLabel(k, bae[k]) + ' ' + k);
   el('siteNote').textContent = 'Your current browser settings.' +
     (fromBae.length ? ' BAE picked ' + fromBae.join(' and ') + ' here; it applies while Lyte stays on Auto.' : '');

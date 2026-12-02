@@ -20,9 +20,10 @@
     box-shadow:0 0 0 1.5px color-mix(in srgb, var(--icon-blue) 45%, transparent), 0 0 16px color-mix(in srgb, var(--icon-blue) 35%, transparent);
     transition:background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
   .purist b { display:block; font-size:15px; color:#fff; }
-  .purist small { display:block; color:#fff; opacity:.9; font-size:11.5px; }
   .purist[aria-checked="true"] { border-color:var(--icon-green); background:var(--icon-green);
     box-shadow:0 0 0 1.5px color-mix(in srgb, var(--icon-green) 50%, transparent), 0 0 18px color-mix(in srgb, var(--icon-green) 40%, transparent); }
+  .purist[data-bae="tone"]:not([aria-checked="true"]) { --icon-blue:#e8a33d; }
+  .purist[data-bae="tone"]:not([aria-checked="true"]) b { color:#2a1300; } /* as BAE: dark text reads on amber */
   .purist:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
   .track { flex:none; position:relative; width:44px; height:26px; border-radius:13px; background:#fff; }
   .track::after { content:""; position:absolute; top:4px; left:4px; width:18px; height:18px; border-radius:50%;
@@ -50,7 +51,7 @@
   </div>
   <p id="playing" class="now"></p>
   <button id="purist" class="purist" type="button" role="switch" aria-checked="false">
-    <span><b>Purist</b><small>Full digital level, nothing processed</small></span>
+    <span><b id="puristLabel" aria-label="Purist">Purist</b></span>
     <span class="track" aria-hidden="true"></span>
   </button>
   <p id="modeNote"></p>

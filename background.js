@@ -6,9 +6,9 @@
 
 // background.js: keeps the toolbar icon's colour in step with the settings.
 //   green    Purist is on: nothing is processed
-//   blue     something is changing the sound: the attenuation bypass,
-//            crossfeed or B-Mode (padded bits is per tab; the popup paints that)
-//   default  none of the above
+//   amber    one of BAE's Tone effects is on (their colour in BAE's panel; Lyte's bridge reads it from the page)
+//   default  (blue) anything else
+// The same as BAE's own icon.
 // It does nothing else, and wakes only when a setting changes.
 (() => {
   'use strict';
@@ -16,37 +16,38 @@
   const action = api && (api.action || api.browserAction);
   if (!action || typeof action.setIcon !== 'function') return;
 
-  const WATCHED = { unity: false };
+  const WATCHED = { unity: false, baeState: '' };
   const paths = name => (name === 'default'
     ? { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png' }
     : { 16: 'icons/state-' + name + '-16.png', 32: 'icons/state-' + name + '-32.png', 48: 'icons/state-' + name + '-48.png' });
 
   function stateOf(settings) {
-    return settings.unity ? 'green' : 'default'; // purist-only build: nothing else changes the sound
+    if (settings.unity) return 'green';
+    return settings.baeState === 'tone' ? 'amber' : 'default';
   }
 
-  // The switch animation. At toolbar sizes both icons are the same pill with a
-  // see-through knob: blue with the knob left (off), green with it right (on).
-  // Frames are drawn here, the knob at p (0 left, 1 right) on a colour c of the
-  // way from blue (0) to green (1), shapes measured from the 16 and 32 px PNGs.
-  // A click leans the knob at once; the switch slides it the rest of the way; a
-  // double-click puts it back. The last frame stays up: swapping in the PNG
-  // after would flash. Without OffscreenCanvas the icon just changes.
-  const BLUE = [52, 120, 246], GREEN = [32, 179, 125];
+  // The switch animation. At toolbar sizes every icon is the same pill with a
+  // see-through knob: the knob right while Purist is on (green), left otherwise
+  // (blue, or amber while one of BAE's Tone effects is on). Frames are drawn here, the
+  // knob at p (0 left, 1 right) on colour rgb, shapes measured from the 16 and
+  // 32 px PNGs. A click leans the knob at once; the switch slides it the rest of
+  // the way; a double-click puts it back. The last frame stays up: swapping in
+  // the PNG after would flash. Without OffscreenCanvas the icon just changes.
+  const COLOUR = { default: [52, 120, 246], green: [32, 179, 125], amber: [232, 163, 61] }; // BAE's Tone amber
   const lerp = (a, b, t) => a + (b - a) * t;
   const canDraw = typeof OffscreenCanvas === 'function';
-  let shown = null; // { p, c } as last drawn or set
+  let shown = null; // { p, rgb } as last drawn or set
   let run = 0;      // bumps to cancel an animation in flight
 
-  function frame(p, c, size) {
+  function frame(p, rgb, size) {
     const g = new OffscreenCanvas(size, size).getContext('2d');
     g.beginPath(); g.roundRect(0.021 * size, 0.219 * size, 0.958 * size, 0.562 * size, 0.281 * size);
-    g.fillStyle = `rgb(${BLUE.map((v, i) => Math.round(lerp(v, GREEN[i], c))).join(',')})`; g.fill();
+    g.fillStyle = `rgb(${rgb.map(Math.round).join(',')})`; g.fill();
     g.globalCompositeOperation = 'destination-out';
     g.beginPath(); g.arc(lerp(0.297, 0.703, p) * size, size / 2, 0.203 * size, 0, 2 * Math.PI); g.fill();
     return g.getImageData(0, 0, size, size);
   }
-  const draw = (p, c) => action.setIcon({ imageData: { 16: frame(p, c, 16), 32: frame(p, c, 32) } });
+  const draw = (p, rgb) => action.setIcon({ imageData: { 16: frame(p, rgb, 16), 32: frame(p, rgb, 32) } });
 
   // Move from what's shown to `to` over ms, then call done (unless overtaken).
   function animate(to, ms, done) {
@@ -55,33 +56,35 @@
       setTimeout(() => {
         if (id !== run) return;
         const t = i / steps, e = 1 - (1 - t) * (1 - t); // ease out
-        shown = { p: lerp(from.p, to.p, e), c: lerp(from.c, to.c, e) };
-        Promise.resolve(draw(shown.p, shown.c)).catch(() => {});
+        shown = { p: lerp(from.p, to.p, e), rgb: from.rgb.map((v, k) => lerp(v, to.rgb[k], e)) };
+        Promise.resolve(draw(shown.p, shown.rgb)).catch(() => {});
         if (i === steps && done) done();
       }, i * (ms / steps));
     }
   }
-  const atRest = on => ({ p: on ? 1 : 0, c: on ? 1 : 0 });
-  const setPng = on => { shown = atRest(on); return action.setIcon({ path: paths(on ? 'green' : 'default') }); };
+  const atRest = state => ({ p: state === 'green' ? 1 : 0, rgb: COLOUR[state] });
+  const setPng = state => { shown = atRest(state); return action.setIcon({ path: paths(state) }); };
+  let restState = 'default'; // what the icon settles on: the lean below returns to it
   globalThis.lyteLean = () => {
     if (!canDraw || !shown) return;
-    const on = shown.c > 0.5;
-    animate({ p: on ? 0.7 : 0.3, c: on ? 1 : 0 }, 90);
+    const on = restState === 'green';
+    animate({ p: on ? 0.7 : 0.3, rgb: COLOUR[restState] }, 90);
   };
   globalThis.lyteUnlean = () => {
     if (!canDraw || !shown) return;
-    const on = shown.c > 0.5;
-    animate(atRest(on), 90);
+    animate(atRest(restState), 90);
   };
 
   function refresh() {
     Promise.resolve(api.storage.local.get(WATCHED))
       .then(settings => {
-        const on = stateOf(settings) === 'green';
-        const there = shown && shown.p === (on ? 1 : 0) && shown.c === (on ? 1 : 0);
-        if (!canDraw || !shown) { run++; return setPng(on); }
+        const state = stateOf(settings);
+        restState = state;
+        const rest = atRest(state);
+        const there = shown && shown.p === rest.p && shown.rgb.every((v, k) => v === rest.rgb[k]);
+        if (!canDraw || !shown) { run++; return setPng(state); }
         if (there) return; // already showing it: redrawing would flicker
-        animate(atRest(on), 180);
+        animate(rest, 180);
       })
       .catch(() => { /* the icon keeps its last colour */ });
   }

@@ -8,6 +8,7 @@ Purist playback and a live codec readout, from the makers of [BAE](https://githu
   <img src="screenshots/sites.png" width="32%" alt="Turn on for this site, on a site that isn't on yet">
   <img src="screenshots/codec-per-site.png" width="32%" alt="Codec choice for youtube.com: Opus and AV1, with other sites left on Auto">
   <img src="screenshots/with-bae.png" width="32%" alt="With BAE installed too: Purist shared, and BAE's Opus pick applying where Lyte is on Auto">
+  <img src="screenshots/tone.png" width="32%" alt="With one of BAE's Tone effects on, Lyte's card turns amber and reads Tone">
 </p>
 
 Two things, nothing else:
@@ -23,7 +24,7 @@ Have [BAE](https://github.com/etaaudio/bae) installed too? Purist is shared: swi
 and both follow. Codec picks combine per site: whichever extension picked a codec applies, and
 where both did, Lyte's wins. BAE's other features keep working while Purist is off.
 
-Click the Lyte icon to switch Purist (it turns green while on). Double-click it for the
+Click the Lyte icon to switch Purist (it turns green while on, and amber while one of BAE's Tone effects is on). Double-click it for the
 codecs and readout, or right-click it > Codecs and readout (in Safari that's also on the page's
 right-click menu, as Lyte: Codecs and readout).
 

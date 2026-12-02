@@ -3,6 +3,16 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 5.1 (2026-12-02)
+
+Lyte moves to 5.1 alongside BAE 5.1.
+
+### Changed
+- **Amber with BAE's Tone.** With BAE installed too, Lyte's icon glows amber while any of BAE's Tone
+  effects is on, matching BAE's icon. Green still means Purist.
+- **Simpler Purist switch.** The panel's Purist switch shows just its name and the switch; the line
+  under it is gone.
+
 ## 5.0 (2026-12-01)
 
 Lyte and BAE share version numbers, so Lyte moves to 5.0 alongside BAE 5.0. Nothing in

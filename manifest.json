@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Lyte",
-  "version": "5.0",
+  "version": "5.1",
   "description": "Purist playback and a live codec readout for web audio and video. From the makers of BAE.",
   "permissions": [
     "storage",

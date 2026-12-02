@@ -22,7 +22,7 @@
     return;
   }
   if (claim) claim.setAttribute('data-lyte-owner', api.runtime.id);
-  const DEFAULTS = { unity: false, unityAt: 0, codecs: {} }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
+  const DEFAULTS = { unity: false, unityAt: 0, codecs: {}, baeState: '' }; // codecs: { 'youtube.com': { audioCodec, videoCodec } }
   const isTop = window === window.top;
   // Codec choices are per site: the tab's site, also inside an embedded player
   // (Firefox has no ancestorOrigins, so there an embed goes by its own host).
@@ -62,8 +62,21 @@
   // switch than ours, take it on, so both play the same and both icons agree.
   const adopt = () => {
     const root = document.documentElement;
-    const at = root ? Number(root.getAttribute('data-yta-unity-at')) || 0 : 0;
-    if (!at || !mine) return;
+    if (!root || !mine) return;
+    // BAE's state, so Lyte's icon and card wear BAE's colour: 'tone' (B-Mode, Harmonics, crossfeed,
+    // convolution: amber) or 'none' (blue).
+    // Read only where BAE runs (it publishes data-yta-tube), saved only when it changes. BAE
+    // publishes 'auto' for a choice that is off.
+    if (root.getAttribute('data-yta-tube') !== null) {
+      const set = name => { const v = root.getAttribute(name); return v !== null && v !== '' && v !== 'auto' && v !== 'off'; };
+      const beefDb = Number(root.getAttribute('data-yta-beefdb'));
+      const tone = set('data-yta-tube') || set('data-yta-xfeed') || root.getAttribute('data-yta-conv') === '1'
+        || (set('data-yta-beef') && Number(root.getAttribute('data-yta-beef')) >= 5 && beefDb !== 0);
+      const state = tone ? 'tone' : 'none';
+      if (state !== mine.baeState) api.storage.local.set({ baeState: state }).catch(() => {});
+    }
+    const at = Number(root.getAttribute('data-yta-unity-at')) || 0;
+    if (!at) return;
     const on = root.getAttribute('data-yta-unity') === '1';
     if (at > (Number(mine.unityAt) || 0) && on !== !!mine.unity) api.storage.local.set({ unity: on, unityAt: at }).catch(() => {});
   };
