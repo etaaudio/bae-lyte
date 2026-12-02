@@ -1,5 +1,5 @@
-# Lyte. Every push to main, and every PR, builds the Chrome, Firefox and
-# Safari packages as downloadable artifacts. Pushing a tag like v1.1 also checks it matches
+# Lyte. Every push to main, and every PR, builds the Chrome and Firefox
+# packages as downloadable artifacts. Pushing a tag like v1.1 also checks it matches
 # the manifest and publishes them as a Release.
 name: release
 on:
@@ -11,7 +11,9 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-latest   # Safari builds need Xcode
+    # PRs build Chrome and Firefox on Linux (fast; macOS runners can sit queued until they time out).
+    # Tags build on macOS too, so the Release has the Safari app (build.sh skips it without Xcode).
+    runs-on: ${{ startsWith(github.ref, 'refs/tags/') && 'macos-latest' || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - name: Check tag matches manifest version
