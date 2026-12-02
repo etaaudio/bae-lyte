@@ -23,7 +23,7 @@ Have [BAE](https://github.com/etaaudio/bae) installed too? Purist is shared: swi
 and both follow. Codec picks combine per site: whichever extension picked a codec applies, and
 where both did, Lyte's wins. BAE's other features keep working while Purist is off.
 
-Click the Lyte icon to switch Purist (it turns green while on). Double-click it for the
+Click the Lyte icon to switch Purist (it turns green while on, and amber while one of BAE's Tone effects is on). Double-click it for the
 codecs and readout, or right-click it > Codecs and readout (in Safari that's also on the page's
 right-click menu, as Lyte: Codecs and readout).
 
