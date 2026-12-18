@@ -11,9 +11,9 @@ permissions:
   contents: write
 jobs:
   build:
-    # PRs build Chrome and Firefox on Linux (fast; macOS runners can sit queued until they time out).
-    # Tags build on macOS too, so the Release has the Safari app (build.sh skips it without Xcode).
-    runs-on: ${{ startsWith(github.ref, 'refs/tags/') && 'macos-latest' || 'ubuntu-latest' }}
+    # Linux: Lyte is released for Chrome and Firefox only. build.sh skips the Safari app without
+    # Xcode; build it on a Mac by hand (macOS runners can sit queued until they time out).
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Check tag matches manifest version
