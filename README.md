@@ -39,8 +39,7 @@ Chrome: [Lyte on the Chrome Web Store](https://chromewebstore.google.com/detail/
 
 Or download the package for your browser from [Releases](https://github.com/etaaudio/bae-lyte/releases)
 (what changed in each version: [CHANGELOG.md](CHANGELOG.md)):
-`lyte-<version>-chrome.zip`, `-firefox.zip` or `-safari.zip` (a Mac app; until it is signed,
-turn on Safari's Develop > Allow Unsigned Extensions).
+`lyte-<version>-chrome.zip` or `-firefox.zip`.
 
 To run from source: Chrome `chrome://extensions` > Developer mode > Load unpacked > this folder.
 Firefox `about:debugging` > Load Temporary Add-on > `manifest.json`. Safari Develop > Add
