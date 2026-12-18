@@ -119,12 +119,21 @@
   // A site was just turned on: register its scripts, then reload its open tabs
   // so they load before the player does. This lives here, not in the popup,
   // because some browsers close the popup while the permission prompt is up.
+  // A click on a site that's already on still goes through request(), and some
+  // browsers report that as an add: only a site that wasn't on before reloads.
+  // `had` starts loading with the script, so it's ready before any click's add arrives.
+  let had = api.permissions.getAll();
   api.permissions.onAdded.addListener(({ origins = [] }) => {
-    if (!origins.length) return;
-    sync().then(() => api.tabs.query({ url: origins }))
-      .then(tabs => tabs.forEach(tab => api.tabs.reload(tab.id))).catch(log);
+    const before = had;
+    had = api.permissions.getAll();
+    before.then(({ origins: old = [] }) => {
+      const fresh = origins.filter(o => !old.includes(o));
+      if (!fresh.length) return;
+      return sync().then(() => api.tabs.query({ url: fresh }))
+        .then(tabs => tabs.forEach(tab => api.tabs.reload(tab.id)));
+    }).catch(log);
   });
-  api.permissions.onRemoved.addListener(() => sync().catch(log));
+  api.permissions.onRemoved.addListener(() => { had = api.permissions.getAll(); sync().catch(log); });
   api.runtime.onInstalled.addListener(() => sync().catch(log));
   api.runtime.onStartup.addListener(() => sync().catch(log));
 })();
@@ -174,20 +183,19 @@
     let origin;
     try { origin = new URL(tab.url).origin; } catch (_) { origin = ''; }
     const builtIn = !/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url));
-    if (builtIn || allowed.has(origin)) {
-      if (pending) { clearTimeout(pending); pending = null; globalThis.lyteUnlean?.(); return openPanel(tab); }
-      globalThis.lyteLean?.(); // the knob nudges at once, so the click shows
-      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 500);
-      return;
+    if (pending) { clearTimeout(pending); pending = null; globalThis.lyteUnlean?.(); return openPanel(tab); }
+    let on = Promise.resolve(true);
+    if (builtIn || allowed.has(origin)) globalThis.lyteLean?.(); // the knob nudges at once, so the click shows
+    else {
+      // Not known to be on (or `allowed` hasn't loaded yet). request() has to start inside
+      // the click, so ask first and compare after: a site that was already on switches;
+      // a new one only gets turned on. Either way it waits out the double-click window.
+      const origins = [origin + '/*'];
+      if (/^https:\/\/([^/]+\.)?bandcamp\.com$/.test(origin)) origins.push('https://*.bcbits.com/*'); // where its audio streams from
+      const before = api.permissions.contains({ origins });
+      on = api.permissions.request({ origins }).then(granted => before.then(was => granted && was));
     }
-    // request() has to start inside the click, so ask first and compare after:
-    // a site that was already on just switches; a new one only gets turned on.
-    const origins = [origin + '/*'];
-    if (/^https:\/\/([^/]+\.)?bandcamp\.com$/.test(origin)) origins.push('https://*.bcbits.com/*'); // where its audio streams from
-    const before = api.permissions.contains({ origins });
-    api.permissions.request({ origins })
-      .then(granted => before.then(was => { if (granted && was) return toggle(); }))
-      .catch(log);
+    pending = setTimeout(() => { pending = null; on.then(yes => yes && toggle()).catch(log); }, 500);
   });
 
   if (!menus) return;
