@@ -14,7 +14,7 @@ globalThis.chrome = {
   permissions: { getAll: async () => ({ origins: ['https://listen.example.org/*'] }), onAdded: ev('padd'), onRemoved: ev('prem'),
     contains: async () => true, request: async () => true },
   contextMenus: { create() {}, removeAll() { return Promise.resolve(); }, onClicked: ev('menu') },
-  tabs: { onActivated: ev('ta'), onUpdated: ev('tu'), query: async () => [] },
+  tabs: { onActivated: ev('ta'), onUpdated: ev('tu'), query: async () => [{ id: 1 }], reload: async () => calls.push('reload') },
   windows: { create: async () => calls.push('window') },
   scripting: { registerContentScripts: async () => {}, getRegisteredContentScripts: async () => [], unregisterContentScripts: async () => {} }
 };
@@ -30,5 +30,9 @@ const assert = (ok, what) => { if (!ok) { console.error('FAIL', what, calls); pr
   assert(calls.includes('openPopup') && !calls.some(c => c.startsWith('unity')), 'a slower double-click (450 ms) opens the panel only');
   calls.length = 0; click('https://listen.example.org/x'); click('https://listen.example.org/x'); await wait(800);
   assert(calls.includes('openPopup'), 'double-click works on a site turned on by hand');
+  calls.length = 0; listeners.padd.forEach(f => f({ origins: ['https://listen.example.org/*'] })); await wait(50);
+  assert(!calls.includes('reload'), 'a site already on is not reloaded (the page keeps its audio)');
+  listeners.padd.forEach(f => f({ origins: ['https://new.example.org/*'] })); await wait(50);
+  assert(calls.includes('reload'), 'a newly turned-on site still reloads');
   console.log('checks pass');
 })();

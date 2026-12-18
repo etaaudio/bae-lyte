@@ -119,12 +119,21 @@
   // A site was just turned on: register its scripts, then reload its open tabs
   // so they load before the player does. This lives here, not in the popup,
   // because some browsers close the popup while the permission prompt is up.
+  // A click on a site that's already on still goes through request(), and some
+  // browsers report that as an add: only a site that wasn't on before reloads.
+  // `had` starts loading with the script, so it's ready before any click's add arrives.
+  let had = api.permissions.getAll();
   api.permissions.onAdded.addListener(({ origins = [] }) => {
-    if (!origins.length) return;
-    sync().then(() => api.tabs.query({ url: origins }))
-      .then(tabs => tabs.forEach(tab => api.tabs.reload(tab.id))).catch(log);
+    const before = had;
+    had = api.permissions.getAll();
+    before.then(({ origins: old = [] }) => {
+      const fresh = origins.filter(o => !old.includes(o));
+      if (!fresh.length) return;
+      return sync().then(() => api.tabs.query({ url: fresh }))
+        .then(tabs => tabs.forEach(tab => api.tabs.reload(tab.id)));
+    }).catch(log);
   });
-  api.permissions.onRemoved.addListener(() => sync().catch(log));
+  api.permissions.onRemoved.addListener(() => { had = api.permissions.getAll(); sync().catch(log); });
   api.runtime.onInstalled.addListener(() => sync().catch(log));
   api.runtime.onStartup.addListener(() => sync().catch(log));
 })();
