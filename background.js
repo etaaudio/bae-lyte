@@ -183,20 +183,19 @@
     let origin;
     try { origin = new URL(tab.url).origin; } catch (_) { origin = ''; }
     const builtIn = !/^https?:/.test(origin) || BUILT_IN.some(p => new RegExp('^' + p.replace(/[.]/g, '\\.').replace(/\*/g, '.*')).test(tab.url));
-    if (builtIn || allowed.has(origin)) {
-      if (pending) { clearTimeout(pending); pending = null; globalThis.lyteUnlean?.(); return openPanel(tab); }
-      globalThis.lyteLean?.(); // the knob nudges at once, so the click shows
-      pending = setTimeout(() => { pending = null; toggle().catch(log); }, 500);
-      return;
+    if (pending) { clearTimeout(pending); pending = null; globalThis.lyteUnlean?.(); return openPanel(tab); }
+    let on = Promise.resolve(true);
+    if (builtIn || allowed.has(origin)) globalThis.lyteLean?.(); // the knob nudges at once, so the click shows
+    else {
+      // Not known to be on (or `allowed` hasn't loaded yet). request() has to start inside
+      // the click, so ask first and compare after: a site that was already on switches;
+      // a new one only gets turned on. Either way it waits out the double-click window.
+      const origins = [origin + '/*'];
+      if (/^https:\/\/([^/]+\.)?bandcamp\.com$/.test(origin)) origins.push('https://*.bcbits.com/*'); // where its audio streams from
+      const before = api.permissions.contains({ origins });
+      on = api.permissions.request({ origins }).then(granted => before.then(was => granted && was));
     }
-    // request() has to start inside the click, so ask first and compare after:
-    // a site that was already on just switches; a new one only gets turned on.
-    const origins = [origin + '/*'];
-    if (/^https:\/\/([^/]+\.)?bandcamp\.com$/.test(origin)) origins.push('https://*.bcbits.com/*'); // where its audio streams from
-    const before = api.permissions.contains({ origins });
-    api.permissions.request({ origins })
-      .then(granted => before.then(was => { if (granted && was) return toggle(); }))
-      .catch(log);
+    pending = setTimeout(() => { pending = null; on.then(yes => yes && toggle()).catch(log); }, 500);
   });
 
   if (!menus) return;

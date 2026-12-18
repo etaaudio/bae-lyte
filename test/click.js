@@ -30,6 +30,11 @@ const assert = (ok, what) => { if (!ok) { console.error('FAIL', what, calls); pr
   assert(calls.includes('openPopup') && !calls.some(c => c.startsWith('unity')), 'a slower double-click (450 ms) opens the panel only');
   calls.length = 0; click('https://listen.example.org/x'); click('https://listen.example.org/x'); await wait(800);
   assert(calls.includes('openPopup'), 'double-click works on a site turned on by hand');
+  // A site already on that `allowed` doesn't list (cache not loaded yet): request() path.
+  calls.length = 0; click('https://cold.example.org/x'); click('https://cold.example.org/x'); await wait(800);
+  assert(calls.includes('openPopup') && !calls.some(c => c.startsWith('unity')), 'double-click before the cache loads opens the panel only');
+  calls.length = 0; click('https://cold.example.org/x'); await wait(100); assert(!calls.some(c => c.startsWith('unity')), 'cold click waits too');
+  await wait(550); assert(calls.some(c => c.startsWith('unity')), 'cold single click still switches');
   calls.length = 0; listeners.padd.forEach(f => f({ origins: ['https://listen.example.org/*'] })); await wait(50);
   assert(!calls.includes('reload'), 'a site already on is not reloaded (the page keeps its audio)');
   listeners.padd.forEach(f => f({ origins: ['https://new.example.org/*'] })); await wait(50);
