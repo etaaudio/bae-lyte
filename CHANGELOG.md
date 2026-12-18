@@ -3,6 +3,18 @@
 Every Lyte release, newest first. Each version has packages for Chrome, Firefox and
 Safari on the [Releases](https://github.com/etaaudio/bae-lyte/releases) page.
 
+## 5.3 (2026-12-17)
+
+Lyte moves to 5.3 alongside BAE 5.3.
+
+### Fixed
+- **Clicking the icon no longer reloads the page.** On a site you turned on yourself, a click
+  could reload the tab instead of just switching Purist. The reload cut off the page's audio, and some
+  DACs didn't reconnect. Now only turning a site on for the first time reloads it.
+- **Double-click opens the panel right after the browser has been idle.** The first
+  double-click on a site you turned on yourself could switch Purist on and off instead
+  of opening the panel. That click now waits for a second click like any other.
+
 ## 5.1 (2026-12-02)
 
 Lyte moves to 5.1 alongside BAE 5.1.
